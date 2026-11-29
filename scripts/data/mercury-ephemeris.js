@@ -3,7 +3,7 @@
  * @description TKAM.PROJECTION - IMCCE Miriade -ephemerididatan tarjoaja ja validoija (Data Layer)
  * 
  * ============================================================================
- * DA-002 ARKKITEHTuurinen DOKUMENTOINTI JA PERUSTELUT
+ * DA-002 ARKKITEHTUURINEN DOKUMENTOINTI JA PERUSTELUT
  * ============================================================================
  * 
  * 1. Moduulin tarkoitus ja vastuut
@@ -14,6 +14,10 @@
  *   DMS-merkkijonojen muuntamisesta desimaaliasteiksi, UTC-aikaleimoista ilman Z-päätettä 
  *   käyttäen turvallista `setUTCFullYear`-menetelmää (välttäen kaksinumeroisten vuosien 1900-tulkintaa), 
  *   6 tunnin näytteenottovälistä (1460 datapistettä) sekä sisäisestä muistinhallinnasta ja kapseloinnista.
+ * - Lähteen aikaleimat validoidaan UTC-aikoina ilman "Z"-päätettä Miriade-rajapinnan palauttaman 
+ *   muodon mukaisesti, mutta moduulin ulospäin tarjoamat tietueet normalisoidaan eksplisiittisiksi 
+ *   ISO 8601 UTC -aikaleimoiksi "Z"-päätteellä (esim. "2026-11-29T00:00:00.000Z"), jotta ne 
+ *   vastaavat vaihemallin vaatimuksia.
  * - Moduuli ei sisällä DOM-manipulaatiota, grafiikan renderöintiä eikä astronomista laskentaa.
  * 
  * 2. Kapselointi ja tietojen muuttumattomuus
@@ -93,8 +97,9 @@ export function initializeEphemerisData(dataset) {
     for (const record of dataset.data) {
         const decimalLon = convertDmsToDecimal(record.Longitude);
         const normalizedLon = normalizeLongitude(decimalLon);
+        const normalizedTimestamp = record.Date.endsWith("Z") ? record.Date : record.Date + "Z";
         normalizedRecords.push({
-            timestamp: record.Date,
+            timestamp: normalizedTimestamp,
             longitude: normalizedLon
         });
     }
