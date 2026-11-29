@@ -1,14 +1,70 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title></title>
+    <!--
+        TKAM.PROJECTION
+        Initial application entry point
+
+        Purpose:
+        Establish the first visible application page.
+
+        Responsibilities:
+        - Define the document metadata.
+        - Load the application's main stylesheet.
+        - Provide the initial application identity.
+        - Establish a semantic HTML structure.
+
+        Architecture:
+        - This file contains presentation structure only.
+        - Application logic belongs in JavaScript modules.
+        - Visual styling belongs in the styles directory.
+    -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#111318">
+    <meta name="description" content="TKAM.PROJECTION — Time, Data, Relations and Projections.">
+
+    <title>TKAM.PROJECTION</title>
+
+    <link rel="stylesheet" href="styles/variables.css">
+    <link rel="stylesheet" href="styles/reset.css">
+    <link rel="stylesheet" href="styles/layout.css">
 </head>
 
 <body>
-  
-</body>
 
+    <!-- Main application container -->
+    <main class="application">
+
+        <!-- Application identity -->
+        <header class="application-header">
+            <h1 class="application-title">
+                TKAM.PROJECTION
+            </h1>
+
+            <p class="application-domains">
+                TIME · DATA · RELATIONS · PROJECTIONS
+            </p>
+        </header>
+
+        <!-- Initial system state -->
+        <section class="initial-state" aria-labelledby="system-status">
+
+            <h2 id="system-status">
+                The system is initializing.
+            </h2>
+
+            <p class="system-version">
+                Development environment · v0.1
+            </p>
+
+        </section>
+
+    </main>
+
+</body>
 </html>
