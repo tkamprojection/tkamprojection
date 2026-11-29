@@ -1,25 +1,23 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fi">
 
 <head>
     <!--
         TKAM.PROJECTION
-        Initial application entry point
+        Application Entry Point (HTML)
 
         Purpose:
-        Establish the first visible application page.
+        Establish the main application page and layout shell.
 
         Responsibilities:
-        - Define the document metadata.
-        - Load the application's main stylesheet.
-        - Provide the initial application identity.
-        - Establish a semantic HTML structure.
+        - Define document metadata and Finnish language setting.
+        - Load application stylesheets including calendar/week-view styles.
+        - Establish semantic HTML structure for the application shell.
 
         Architecture:
         - This file contains presentation structure only.
-        - Application logic belongs in JavaScript modules.
-        - Visual styling belongs in the styles directory.
+        - Application logic is initialized via scripts/main.js.
+        - Visual styling is handled by the styles directory.
     -->
 
     <meta charset="UTF-8">
@@ -33,6 +31,7 @@
     <link rel="stylesheet" href="styles/variables.css">
     <link rel="stylesheet" href="styles/reset.css">
     <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/calendar.css">
 </head>
 
 <body>
@@ -51,20 +50,13 @@
             </p>
         </header>
 
-        <!-- Initial system state -->
-        <section class="initial-state" aria-labelledby="system-status">
-
-            <h2 id="system-status">
-                The system is initializing.
-            </h2>
-
-            <p class="system-version">
-                Development environment · v0.1
-            </p>
-
-        </section>
+        <!-- Week view container for dynamic injection by presentation layer -->
+        <div id="week-view-container" class="tkam-projection-root"></div>
 
     </main>
+
+    <!-- Application entry point script module -->
+    <script type="module" src="scripts/main.js"></script>
 
 </body>
 </html>

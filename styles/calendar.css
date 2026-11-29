@@ -1,0 +1,166 @@
+/**
+ * @file styles/calendar.css
+ * @description TKAM.PROJECTION - Viikkonäkymän tyylitiedote (CSS)
+ * 
+ * ============================================================================
+ * DA-002 DOKUMENTOINTI
+ * ============================================================================
+ * 
+ * 1. Tiedoston tarkoitus
+ * Tämä tyylitiedosto määrittää visuaalisen esityksen TKAM.PROJECTION-sovelluksen
+ * ensimmäiselle viikkonäkymälle (7 päivää + SIGNAL-positio).
+ * 
+ * 2. Asetteluratkaisut (Layout)
+ * - Perustuu natiiviin CSS Grid -asetteluun (`display: grid`).
+ * - Leveillä näytöillä käytetään neljää saraketta (`repeat(4, 1fr)`), jolloin
+ *   viikon päivät (ma–to) asettuvat ensimmäiselle riville ja päivät (pe–su) sekä
+ *   SIGNAL asettuvat toiselle riville luontevasti DOM-järjestyksen mukaisesti.
+ * - Kapeammilla näytöillä ruudukko mukautuu automaattisesti kahteen sarakkeeseen
+ *   (`repeat(2, 1fr)`), säilyttäen täydellisen kronologisen järjestyksen.
+ * 
+ * 3. Visuaalinen suunnittelu & typografia
+ * - Suunnittelu on tarkoituksellisen rauhallinen, selkeä ja hillitty pitkäaikaiseen
+ *   käyttöön sopivaksi.
+ * - Päiväpositiot on muotoiltu kevyillä reunuksilla ja vaalealla taustalla ilman
+ *   raskaita varjoja tai efektejä.
+ * - SIGNAL-positio erottuu visuaalisesti hienovaraisella erottuvalla reunuksella
+ *   ja taustansävyllä, ilman että se hallitsee näkymää tai näyttää kahdeksannelta päivältä.
+ * - Sisältöalueille on määritetty riittävä vähimmäiskorkeus tulevaa dataa varten.
+ * 
+ * 4. Responsiivinen toiminta
+ * - Käyttää suhteellisia yksiköitä (`rem`, `fr`, `%`) ja media-kyselyjä (`max-width`),
+ *   mikä estää vaakasuuntaisen vierityksen syntymisen ja varmistaa sujuvan sopeutumisen
+ *   erilaisiin näyttöleveyksiin.
+ */
+
+/* Juurielementin ja näkymän perusrakenteet */
+.tkam-projection-root {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 1.5rem;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    color: #222222;
+    background-color: #fbfbfb;
+}
+
+.tkam-week-view {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Viikon otsakealue */
+.tkam-week-header {
+    margin-bottom: 1.5rem;
+}
+
+.tkam-week-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #333333;
+    margin: 0;
+}
+
+/* Ruudukkoasettelu: oletuksena 4 saraketta */
+.tkam-week-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    box-sizing: border-box;
+}
+
+/* Päiväposition yleiset tyylit */
+.tkam-day-position {
+    background-color: #ffffff;
+    border: 1px solid #e1e4e8;
+    border-radius: 6px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 180px;
+}
+
+/* Päivän otsakealue (nimi + päivämäärä) */
+.tkam-day-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid #eaecef;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.tkam-day-name {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #24292e;
+}
+
+.tkam-day-date {
+    font-size: 0.875rem;
+    color: #586069;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Päivän sisältöalue (tyhjää tilaa varten) */
+.tkam-day-content {
+    flex-grow: 1;
+    background-color: #fafbfc;
+    border: 1px dashed #e1e4e8;
+    border-radius: 4px;
+    min-height: 100px;
+}
+
+/* SIGNAL-position tyylit (erottuu hienovaraisesti mutta ei ole päivä) */
+.tkam-signal-position {
+    background-color: #f4f6f8;
+    border: 1px dashed #c0cbd4;
+    border-radius: 6px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 180px;
+}
+
+.tkam-signal-card-header {
+    border-bottom: 1px solid #d1d5db;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.tkam-signal-label {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #4a5568;
+}
+
+.tkam-signal-content {
+    flex-grow: 1;
+    background-color: #ffffff;
+    border: 1px dashed #d1d5db;
+    border-radius: 4px;
+    min-height: 100px;
+}
+
+/* Responsiivisuus: kapeammilla näytöillä siirrytään kahteen sarakkeeseen */
+@media (max-width: 900px) {
+    .tkam-week-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .tkam-projection-root {
+        padding: 0.75rem;
+    }
+    
+    .tkam-week-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+}
