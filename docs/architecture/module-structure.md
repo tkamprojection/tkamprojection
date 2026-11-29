@@ -1,0 +1,299 @@
+TKAM.PROJECTION — Moduulirakenne
+
+1. Tarkoitus
+
+Tämä dokumentti määrittelee TKAM.PROJECTIONin alustavan ohjelmistomoduulien rakenteen ja niiden väliset vastuurajat.
+
+Moduulirakenne perustuu ajatukseen, että järjestelmän ajallinen logiikka, tietomallit, toiminnallinen käsittely ja tiedon esittäminen ovat toisistaan erotettavia kokonaisuuksia.
+
+Tavoitteena on mahdollistaa järjestelmän kehittäminen vaiheittain ilman, että yksittäinen moduuli muodostuu riippuvaiseksi koko sovelluksen toteutustavasta.
+
+Tämä dokumentti kuvaa tavoiteltua rakennetta. Se ei ole luettelo jo toteutetuista ominaisuuksista.
+
+2. Arkkitehtuurin pääperiaate
+
+Järjestelmä jaetaan neljään päävastuualueeseen:
+
+1. CORE — järjestelmän perustava logiikka.
+2. DATA — tiedon rakenteet ja esimerkkiaineisto.
+3. SIGNALS — signaalien tunnistaminen, lukitseminen ja seuranta.
+4. PRESENTATION — tiedon esittäminen eri näkymissä.
+
+Näiden lisäksi käyttöliittymän visuaalinen toteutus sijaitsee styles-kansiossa.
+
+Pääperiaate on, että tiedon merkitys ja käsittely eivät määräydy sen perusteella, missä näkymässä tieto esitetään.
+
+Esimerkiksi sama ajallinen tieto voi esiintyä viikkonäkymässä, päiväkohtaisessa näkymässä, graafisessa esityksessä tai myöhemmin rakennettavassa tilastollisessa näkymässä.
+
+3. Hakemistorakenne
+
+Alustava moduulirakenne:
+
+scripts/
+│
+├── main.js
+│
+├── core/
+│   ├── dates.js
+│   ├── iso-week.js
+│   └── state.js
+│
+├── data/
+│   ├── schema.js
+│   └── sample-data.js
+│
+├── signals/
+│   ├── signal-model.js
+│   ├── signal-lock.js
+│   └── signal-tracking.js
+│
+└── presentation/
+    ├── week-view.js
+    ├── day-view.js
+    ├── signal-view.js
+    └── projection-view.js
+
+4. Moduulien vastuut
+
+4.1 main.js
+
+Tarkoitus:
+Sovelluksen käynnistys ja päämoduulien yhdistäminen.
+
+Vastuut:
+
+- sovelluksen alustaminen;
+- tarvittavien moduulien käyttöönotto;
+- sovelluksen käynnistysjärjestyksen hallinta;
+- alustavan sovellustilan muodostaminen;
+- esityskerrokseen siirtymisen koordinointi.
+
+Rajaukset:
+
+- ei sisällä varsinaista päivämäärälaskentaa;
+- ei määrittele tietomalleja;
+- ei sisällä näkymien yksityiskohtaista toteutusta.
+
+4.2 core/
+
+Tarkoitus:
+Sisältää järjestelmän perustavan toiminnallisen logiikan.
+
+dates.js
+
+Vastuut:
+
+- päivämäärien käsittely;
+- päivämäärien validointi;
+- ISO 8601 -yhteensopivien päivämääräarvojen käsittely;
+- ajallisten arvojen muuntaminen tarvittavien sisäisten toimintojen välillä.
+
+iso-week.js
+
+Vastuut:
+
+- ISO-viikkonumeron laskenta;
+- ISO-viikkovuoden määrittäminen;
+- viikon alku- ja loppupäivän määrittäminen;
+- viikkojen välisen ajallisen jatkuvuuden käsittely.
+
+ISO-viikkologiikan tulee noudattaa päätöstä DA-001.
+
+state.js
+
+Vastuut:
+
+- sovelluksen tilan hallinnan perusrakenne;
+- tilan lukemisen ja päivittämisen toimintaperiaatteet;
+- sovelluksen eri osien yhteisen tilan koordinointi.
+
+Rajaukset:
+
+- ei omista tietomallien määritelmiä;
+- ei sisällä näkymien esityskoodia;
+- ei korvaa myöhemmin mahdollisesti tarvittavaa pysyvää tallennusratkaisua.
+
+4.3 data/
+
+Tarkoitus:
+Määrittelee järjestelmässä käsiteltävän tiedon rakenteet ja kehitysvaiheen testiaineiston.
+
+schema.js
+
+Vastuut:
+
+- tietorakenteiden määrittely;
+- kenttien merkitysten ja tietotyyppien kuvaaminen;
+- tietorakenteiden validointiperiaatteiden määrittely;
+- eri tietokokonaisuuksien välisten suhteiden kuvaaminen.
+
+Tietomallien tulee olla riippumattomia yksittäisistä käyttöliittymänäkymistä.
+
+sample-data.js
+
+Vastuut:
+
+- kehityksessä käytettävän esimerkkiaineiston tarjoaminen;
+- näkymien ja toiminnallisuuksien testaamiseen tarvittavan aineiston muodostaminen.
+
+Rajaukset:
+
+- esimerkkiaineisto ei ole järjestelmän pysyvä tietovarasto;
+- testiaineisto ei saa määrittää tietomallien rakennetta yksinään.
+
+4.4 signals/
+
+Tarkoitus:
+Sisältää signaalien tunnistamiseen, lukitsemiseen ja ajalliseen seurantaan liittyvän toiminnallisen logiikan.
+
+Signaali on järjestelmässä tunnistettu huomion kohde. Sen lukitseminen tarkoittaa päätöstä seurata ja priorisoida sitä. Seuranta tarkoittaa tämän päätöksen jatkuvaa ajallista suhdetta.
+
+Nämä ovat kolme erotettavaa asiaa.
+
+signal-model.js
+
+Vastuut:
+
+- signaalin käsitteellisen tietomallin määrittely;
+- signaalin tunnistamiseen liittyvien tietojen käsittely;
+- signaalin ominaisuuksien ja suhteiden määrittely.
+
+signal-lock.js
+
+Vastuut:
+
+- signaalin lukitsemistapahtuman käsittely;
+- lukitsemisen ajankohdan tallentamiseen tarvittava logiikka;
+- lukitsemiseen liittyvien tilojen ja ehtojen hallinta.
+
+signal-tracking.js
+
+Vastuut:
+
+- lukittujen signaalien ajallisen jatkuvuuden käsittely;
+- signaalin seurannan tilan määrittely;
+- eri viikkojen välisten seurantatietojen yhdistäminen.
+
+Rajaus:
+Signaalien toiminnallinen logiikka ei kuulu viikkonäkymän toteutukseen. Näkymä esittää signaalien tietoja, mutta ei määrittele niiden merkitystä.
+
+4.5 presentation/
+
+Tarkoitus:
+Sisältää järjestelmän tietojen esittämisen eri näkymissä.
+
+Esityskerros käyttää järjestelmän tietomalleja ja toiminnallisia moduuleja. Se ei omista niiden määrittelyä.
+
+week-view.js
+
+Vastuut:
+
+- seitsemän päivän viikkonäkymän esittäminen;
+- viikon kahdeksannen, signaaleille varatun esityspaikan käsittely;
+- viikon ajallisen kokonaisuuden muodostaminen käyttöliittymään.
+
+day-view.js
+
+Vastuut:
+
+- yksittäisen päivän tietojen esittäminen;
+- päivän tietojen ryhmittely;
+- päiväkohtaisen esitysrakenteen muodostaminen.
+
+signal-view.js
+
+Vastuut:
+
+- signaalien esittäminen;
+- signaalien lukitustilan ja seurannan tilan esittäminen;
+- käyttäjän signaaleihin liittyvien toimintojen välittäminen varsinaiselle toiminnalliselle logiikalle.
+
+projection-view.js
+
+Vastuut:
+
+- laajempien tietokokonaisuuksien esittäminen;
+- ajallisten suhteiden ja tietoverkkojen visualisointi;
+- vaihtoehtoisten esitystapojen mahdollistaminen.
+
+Arkkitehtuurirajoitus:
+Graafinen tai muu visualisointikirjasto ei saa määrittää järjestelmän tietomallia. Visualisointi on yksi tapa tarkastella tietoa, ei tiedon alkuperäinen rakenne.
+
+5. Styles-kansion vastuu
+
+Styles-kansio sisältää käyttöliittymän visuaaliseen esitykseen liittyvät tyylit.
+
+styles/
+├── reset.css
+├── variables.css
+├── layout.css
+├── calendar.css
+├── signal.css
+└── responsive.css
+
+Vastuut:
+
+- reset.css: selaimen oletustyylien yhdenmukaistaminen;
+- variables.css: yhteiset visuaaliset muuttujat;
+- layout.css: sovelluksen yleinen asettelu;
+- calendar.css: kalenteriin ja ajallisiin näkymiin liittyvät tyylit;
+- signal.css: signaalien visuaalinen esittäminen;
+- responsive.css: eri näyttökokojen mukautukset.
+
+CSS ei sisällä sovelluksen toiminnallista logiikkaa eikä määrittele tietomalleja.
+
+6. Moduulien väliset riippuvuudet
+
+Moduulien riippuvuuksien tulee muodostua hallitusti.
+
+Keskeiset periaatteet:
+
+1. Esityskerros voi käyttää core-, data- ja signals-moduuleja.
+2. Signaalien toiminnallinen logiikka voi käyttää core- ja data-moduuleja.
+3. Tietomallien määrittely ei saa riippua esityskerrosmoduuleista.
+4. Ajallisen peruslogiikan tulee olla käytettävissä ilman käyttöliittymää.
+5. Visualisointikirjastot eivät saa muodostua tietomallien edellytyksiksi.
+6. main.js koordinoi kokonaisuutta, mutta ei kerää muiden moduulien vastuita itseensä.
+
+Riippuvuuksia ei saa lisätä vain toteutuksen hetkellisen helppouden vuoksi.
+
+7. Moduulien kehittäminen
+
+Uutta moduulia suunniteltaessa määritellään ennen toteutusta:
+
+- moduulin tarkoitus;
+- vastuualue;
+- ulkopuolelle rajatut tehtävät;
+- riippuvuudet;
+- syötteet ja tulosteet;
+- suhde olemassa oleviin tietomalleihin;
+- suhde muihin moduuleihin.
+
+Uutta moduulia ei lisätä vain siksi, että tiedostorakenteessa on sille ennakoitu paikka.
+
+Vastaavasti olemassa olevan moduulin vastuuta ei saa laajentaa huomaamatta.
+
+Merkittävät vastuunmuutokset dokumentoidaan ja arvioidaan arkkitehtuurin näkökulmasta.
+
+8. Toteutustilan erottaminen suunnitellusta rakenteesta
+
+Tässä dokumentissa kuvattu rakenne on arkkitehtoninen lähtökohta.
+
+Tiedoston olemassaolo ei tarkoita, että sen sisältämä toiminnallisuus olisi toteutettu.
+
+Toteutuksen tilaa seurataan erikseen:
+
+- SUUNNITELTU — moduulin tarkoitus ja vastuu on määritelty.
+- TOTEUTUKSESSA — moduulin toiminnallisuutta rakennetaan.
+- TOTEUTETTU — sovittu toiminnallisuus on toteutettu.
+- TESTATTU — sovitut testit on suoritettu hyväksytysti.
+
+Toteutustilaa ei saa päätellä pelkästä tiedoston olemassaolosta.
+
+9. Ylläpito
+
+Tätä dokumenttia päivitetään aina, kun moduulien vastuut, riippuvuudet tai arkkitehtoniset rajat muuttuvat.
+
+Dokumentin tulee vastata hyväksyttyä arkkitehtuuria ja todellista toteutustilannetta.
+
+Mahdolliset rakenteelliset muutokset hyväksytetään käyttäjällä ennen toteutusta.
