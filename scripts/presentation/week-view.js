@@ -8,8 +8,8 @@
  * 
  * 1. Moduulin tarkoitus
  * Tämä moduuli kuuluu TKAM.PROJECTION-arkkitehtuurin esityskerrokseen (PROJECTIONS).
- * Sen ainoana tehtävänä on ottaa vastaan validoitu viikkodata ja renderöidä sen
- * pohjalta sovelluksen ensimmäinen näkyvä visuaalinen näkymä DOM-rakenteeseen.
+ * Sen tehtävänä on ottaa vastaan validoitu viikkodata ja renderöidä sen
+ * pohjalta viikkonäkymän DOM-rakenne annettuun kohdesäiliöön.
  * 
  * 2. Vastuualueet
  * - Viikkodatan tarkka ja kattava validointi (päivämäärien keskinäinen eheys, kronologinen
@@ -23,6 +23,7 @@
  * 3. Vastuiden ulkopuolelle rajatut asiat
  * - Ei sisällä ISO-viikkolaskentaa tai päivämäärävälien muodostamista (vastuu: TIME / core).
  * - Ei korjaa tai normalisoi virheellistä ajallista dataa presentation-kerroksessa.
+ * - Ei etsi globaalia juurielementtiä eikä tyhjennä säiliöitä oman kohdesäiliönsä ulkopuolelta.
  * - Ei sisällä liiketoimintalogiikkaa, tapahtumia, muokkausta tai tallennusta.
  * - Ei sisällä CSS-tyylien määrittelyä (tyylit toteutetaan erillisissä CSS-tiedostoissa).
  * 
@@ -43,43 +44,30 @@
  * 
  * 7. Tietojen validointi
  * - Ennen renderöintiä tarkistetaan tiukasti, että viewData on olemassa, days on 
- *   täsmälleen 7-alkioinen taulukko, päivät ovat kronologisesti ma–su UTC-keskiyöllä,
+ *   taulukko (osittaisilla viikoilla voi olla 1–7 päivää), päivät ovat kronologisesti UTC-keskiyöllä,
  *   dateString vastaa täsmälleen Date-olion UTC-komponentteja, ja metatiedot/signal ovat kunnossa.
  * 
- * 8. Yhteys main.js-moduuliin
- * - main.js kutsuu tämän moduulin ainoaa julkista export-funktiota renderWeekView(viewData)
- *   välittäen sille valmiiksi lasketun ja validoidun tietorakenteen.
- * 
- * 9. Suhde tuleviin presentation-moduuleihin
- * - Toimii pohjana ja referenssinä tuleville visuaalisille näkymille ja komponenteille,
- *   noudattaen tiukasti datan ja esityksen eriyttämisen periaatetta.
+ * 8. Yhteys moniviikkokalenteriin / main.js-moduuliin
+ * - renderWeekView(viewData, targetContainer) ottaa vastaan renderöitävän viikkodatan sekä
+ *   kohdesäiliön, jonka sisälle viikkonäkymä rakennetaan.
  */
 
 /**
- * Renderöi viikkonäkymän ja SIGNAL-position DOM-rakenteeseen.
+ * Renderöi yksittäisen viikon näkymän ja SIGNAL-position annettuun kohdesäiliöön.
  * 
  * @param {Object} viewData - Renderöintiin tarvittava data-olio
- * @param {Array<Object>} viewData.days - Taulukko, jossa on täsmälleen 7 päiväoliota (dateString, dateObject)
+ * @param {Array<Object>} viewData.days - Taulukko päiväolioista (dateString, dateObject)
  * @param {Object} viewData.signal - SIGNAL-position tiedot (type, identifier, label)
  * @param {Object} viewData.meta - Metatiedot (year, week, weekId)
- * @throws {Error} Jos viewData tai sen vaaditut kentät ovat virheellisiä
+ * @param {HTMLElement} targetContainer - DOM-elementti, jonka sisälle viikko renderöidään
+ * @throws {Error} Jos viewData tai targetContainer on virheellinen
  */
-export function renderWeekView(viewData) {
-    // Tarkistetaan data tiukasti ennen renderöintiä
+export function renderWeekView(viewData, targetContainer) {
+    // Tarkistetaan data ja kohdesäiliö tiukasti ennen renderöintiä
     validateViewData(viewData);
 
-    // Etsitään tai luodaan renderöintisäiliö DOM:sta
-    let container = document.getElementById('week-view-container') || document.querySelector('.tkam-projection-root');
-    if (!container) {
-        container = document.createElement('section');
-        container.id = 'week-view-container';
-        container.className = 'tkam-projection-root';
-        document.body.appendChild(container);
-    }
-
-    // Tyhjennetään säiliö turvallisesti ilman innerHTML-metodia
-    while (container.firstChild) {
-        container.removeChild(container.firstChild);
+    if (!targetContainer || !(targetContainer instanceof HTMLElement)) {
+        throw new Error('TKAM.PROJECTION: targetContainer puuttuu tai ei ole kelvollinen HTMLElement.');
     }
 
     // Luodaan pääkomponentin wrapper
@@ -96,7 +84,7 @@ export function renderWeekView(viewData) {
     headerEl.appendChild(titleEl);
     wrapper.appendChild(headerEl);
 
-    // Luodaan ruudukko 2x4 sijoittelua varten (7 päivää + 1 SIGNAL)
+    // Luodaan ruudukko 2x4 sijoittelua varten (päivät + 1 SIGNAL)
     const gridEl = document.createElement('div');
     gridEl.className = 'tkam-week-grid';
 
@@ -106,7 +94,7 @@ export function renderWeekView(viewData) {
         timeZone: 'UTC'
     });
 
-    // Renderöidään 7 päiväpositiota kronologisessa järjestyksessä
+    // Renderöidään päiväpositiot kronologisessa järjestyksessä
     viewData.days.forEach((dayItem, index) => {
         const dayCard = document.createElement('article');
         dayCard.className = `tkam-day-position tkam-day-${index + 1}`;
@@ -136,7 +124,7 @@ export function renderWeekView(viewData) {
         gridEl.appendChild(dayCard);
     });
 
-    // Renderöidään kahdeksas SIGNAL-positio
+    // Renderöidään SIGNAL-positio
     const signalCard = document.createElement('article');
     signalCard.className = 'tkam-signal-position';
 
@@ -150,7 +138,7 @@ export function renderWeekView(viewData) {
 
     signalCard.appendChild(signalHeader);
 
-    // Tyhjä sisältöalue SIGNAL-positiolle
+    // Tyhjä sisältöalue SIGNAL-positiolle (.tkam-signal-content)
     const signalContentArea = document.createElement('div');
     signalContentArea.className = 'tkam-signal-content';
     signalCard.appendChild(signalContentArea);
@@ -158,7 +146,7 @@ export function renderWeekView(viewData) {
     gridEl.appendChild(signalCard);
 
     wrapper.appendChild(gridEl);
-    container.appendChild(wrapper);
+    targetContainer.appendChild(wrapper);
 }
 
 /**
@@ -202,8 +190,8 @@ function validateViewData(viewData) {
         throw new Error('TKAM.PROJECTION: viewData.days ei ole taulukko.');
     }
 
-    if (viewData.days.length !== 7) {
-        throw new Error(`TKAM.PROJECTION: viewData.days täytyy sisältää täsmälleen 7 päivää (sisältää: ${viewData.days.length}).`);
+    if (viewData.days.length === 0 || viewData.days.length > 7) {
+        throw new Error(`TKAM.PROJECTION: viewData.days täytyy sisältää 1–7 päivää (sisältää: ${viewData.days.length}).`);
     }
 
     // Hyväksytyt ISO-päivämäärän muodot tarkistukseen:
@@ -240,14 +228,7 @@ function validateViewData(viewData) {
         }
     });
 
-    // Kronologian tarkistus
-    const firstDay = viewData.days[0];
-    // 1. Ensimmäinen päivä on maanantai (getUTCDay() === 1)
-    if (firstDay.dateObject.getUTCDay() !== 1) {
-        throw new Error(`TKAM.PROJECTION: Viikon ensimmäisen päivän on oltava maanantai (saatu: ${firstDay.dateObject.getUTCDay()}).`);
-    }
-
-    // Tarkistetaan seuraavat päivät ja viimeinen päivä
+    // Kronologian tarkistus peräkkäisille päiville
     for (let i = 1; i < viewData.days.length; i++) {
         const prevDay = viewData.days[i - 1];
         const currentDay = viewData.days[i];
@@ -257,12 +238,6 @@ function validateViewData(viewData) {
         if (currentDay.dateObject.getTime() !== expectedTime) {
             throw new Error(`TKAM.PROJECTION: Päivä indeksissä ${i} ei ole täsmälleen seuraava UTC-kalenteripäivä.`);
         }
-    }
-
-    const lastDay = viewData.days[6];
-    // Viimeinen päivä on sunnuntai (getUTCDay() === 0)
-    if (lastDay.dateObject.getUTCDay() !== 0) {
-        throw new Error(`TKAM.PROJECTION: Viikon viimeisen päivän on oltava sunnuntai (saatu: ${lastDay.dateObject.getUTCDay()}).`);
     }
 
     // Metatietojen validointi
