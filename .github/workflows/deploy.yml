@@ -1,36 +1,61 @@
-# This is a basic workflow to help you get started with Actions
 
-name: CI
+# TKAM.PROJECTION
+# GitHub Pages deployment workflow
+#
+# Purpose:
+# Publish the static application directly from the repository root.
+#
+# Architecture:
+# - No build system is required.
+# - HTML, CSS, JavaScript and documentation remain in the repository.
+# - GitHub Pages handles publication.
+#
+# Deployment is triggered by:
+# - Pushes to the master branch.
+# - Manual execution from GitHub Actions.
 
-# Controls when the workflow will run
+name: Deploy TKAM.PROJECTION
+
 on:
-  # Triggers the workflow on push or pull request events but only for the "master" branch
   push:
-    branches: [ "master" ]
-  pull_request:
-    branches: [ "master" ]
+    branches:
+      - master
 
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
 jobs:
-  # This workflow contains a single job called "build"
-  build:
-    # The type of runner that the job will run on
+  deploy:
     runs-on: ubuntu-latest
 
-    # Steps represent a sequence of tasks that will be executed as part of the job
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - uses: actions/checkout@v4
+      # Retrieve the repository contents.
+      - name: Checkout repository
+        uses: actions/checkout@v6
 
-      # Runs a single command using the runners shell
-      - name: Run a one-line script
-        run: echo Hello, world!
+      # Prepare GitHub Pages deployment.
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
 
-      # Runs a set of commands using the runners shell
-      - name: Run a multi-line script
-        run: |
-          echo Add other actions to build,
-          echo test, and deploy your project.
+      # Package the repository root for publication.
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+
+      # Publish the application.
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
