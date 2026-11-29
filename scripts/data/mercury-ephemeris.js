@@ -171,11 +171,15 @@ function validateDatasetStructure(dataset) {
         throw new Error("TKAM.PROJECTION: Miriade-vastaus ei ole kelvollinen olio.");
     }
 
-    const requiredTopFields = ["sso", "coosys", "ephemeris", "data", "datacol", "unit"];
-    for (const field of requiredTopFields) {
+    const requiredObjectFields = ["sso", "coosys", "ephemeris", "datacol", "unit"];
+    for (const field of requiredObjectFields) {
         if (!dataset[field] || typeof dataset[field] !== 'object' || Array.isArray(dataset[field])) {
             throw new Error(`TKAM.PROJECTION: Pakollinen ylätason kenttä puuttuu tai ei ole olio: ${field}`);
         }
+    }
+
+    if (!dataset.data || !Array.isArray(dataset.data)) {
+        throw new Error("TKAM.PROJECTION: Pakollinen ylätason kenttä 'data' puuttuu tai ei ole taulukko.");
     }
 
     if (dataset.sso.name !== "Mercury" || dataset.sso.type !== "planet") {
@@ -207,10 +211,6 @@ function validateDatasetStructure(dataset) {
     }
     if (typeof eph.planetary_theory !== 'string' || !eph.planetary_theory.startsWith("INPOP")) {
         throw new Error("TKAM.PROJECTION: Planeettateorian on oltava merkkijono ja INPOP-perhettä.");
-    }
-
-    if (!Array.isArray(dataset.data)) {
-        throw new Error("TKAM.PROJECTION: 'data'-kentän on oltava taulukko.");
     }
 }
 
