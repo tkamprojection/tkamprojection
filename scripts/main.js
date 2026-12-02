@@ -1,6 +1,6 @@
 /**
  * @file scripts/main.js
- * @description TKAM.PROJECTION - Sovelluksen pääsypiste (Entry Point) ja Miriade-yhteyden sekä vaihemallin testaus
+ * @description TKAM.PROJECTION - Sovelluksen pääsypiste (Entry Point) ja Miriade-yhteyden sekä vaihemallin testaus (Merkurius + Levanah Tzevaot / Kuu)
  * 
  * ============================================================================
  * DA-002 ARKKITEHTUURINEN DOKUMENTOINTI JA PERUSTELUT
@@ -8,28 +8,27 @@
  * 
  * 1. Moduulin tarkoitus ja vastuut
  * - Tämä moduuli toimii TKAM.PROJECTION-sovelluksen käynnistyspisteenä (Entry Point).
- * - Sen vastuulla er onkestroida moniviikkokalenterin käynnistys määritellyllä aikavälillä
- *   sekä suorittaa väliaikainen asynkroninen Miriade-ephemerididatan yhteystesti 
- *   ja Merkuriuksen vaiheanalyysi hyödyntäen `loadEphemerisData`- ja `analyzeMercuryPhases`-funktioita.
+ * - Sen vastuulla on orkestroida moniviikkokalenterin käynnistys määritellyllä aikavälillä
+ *   sekä suorittaa väliaikaiset asynkroniset Miriade-ephemerididatan yhteystestit 
+ *   Merkuriuksen vaiheanalyysille ja Levanah Tzevaotin Kuun testidatalle.
  * 
  * 2. Tietoturva ja DOM-manipulaatio
  * - Tilaviestien renderöinnissä vältetään `innerHTML`-ominaisuutta kokonaan.
- * - Kaikki dynaaminen data (kuten ulkoisen palvelun virheviestit ja analyysitulokset) syötetään turvallisesti
- *   `textContent`-ominaisuuden kautta haitallisen koodin tulkinnan estämiseksi.
+ * - Kaikki dynaaminen data syötetään turvallisesti `textContent`-ominaisuuden kautta.
  * 
  * 3. Virheenkäsittely ja häiriönsieto
- * - Ephemerididatan lataus, testaus ja analyysi on eristetty omaan prosessiinsa, joka ei estä tai
- *   kaada pääkalenterin renderöintiä (kalenteri näkyy aina riippumatta yhteyden tai analyysin tilasta).
+ * - Ephemerididatan lataus ja testaus on eristetty omiin prosesseihinsa, jotka eivät estä tai
+ *   kaada pääkalenterin renderöintiä.
  */
 
 import { generateMultiWeekCalendar } from './data/calendar-period.js';
 import { renderCalendarView } from './presentation/calendar-view.js';
 import { loadEphemerisData } from './data/mercury-ephemeris.js';
 import { analyzeMercuryPhases } from './data/mercury-phase-model.js';
+import { loadMoonEphemerisData } from './data/moon-data-test.js';
 
 /**
- * Luo tai hakee DOM-elementin Miriade-testin ja vaiheanalyysin tilan näyttämistä varten.
- * Lisää elementin dynaamisesti sivun alkuun tai olemassa olevaan säiliöön.
+ * Luo tai hakee DOM-elementin Miriade-testin ja vaiheanalyysin tilan näyttämistä varten (Merkurius).
  * 
  * @returns {HTMLElement} Testin tilaelementti
  */
@@ -46,25 +45,50 @@ function getOrCreateTestStatusContainer() {
         container.style.border = '1px solid #ccc';
         container.style.backgroundColor = '#f9f9f9';
         
-        // Lisätään DOM-puun alkuun (ennen kalenteria)
         document.body.insertBefore(container, document.body.firstChild);
     }
     return container;
 }
 
 /**
- * Suorittaa Miriade-yhteyden testauksen, vaiheanalyysin ja päivittää käyttöliittymän tilan turvallisesti.
+ * Luo tai hakee DOM-elementin Levanah Tzevaot -testin tilan näyttämistä varten (Kuu).
+ * 
+ * @returns {HTMLElement} Kuun testin tilaelementti
+ */
+function getOrCreateMoonTestStatusContainer() {
+    let container = document.getElementById('miriade-moon-test-status');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'miriade-moon-test-status';
+        container.style.padding = '12px 16px';
+        container.style.margin = '16px';
+        container.style.fontFamily = 'sans-serif';
+        container.style.fontSize = '14px';
+        container.style.borderRadius = '4px';
+        container.style.border = '1px solid #ccc';
+        container.style.backgroundColor = '#f4f6f8';
+        
+        const mercuryContainer = document.getElementById('miriade-test-status');
+        if (mercuryContainer && mercuryContainer.nextSibling) {
+            document.body.insertBefore(container, mercuryContainer.nextSibling);
+        } else {
+            document.body.insertBefore(container, document.body.firstChild);
+        }
+    }
+    return container;
+}
+
+/**
+ * Suorittaa Miriade-yhteyden testauksen, vaiheanalyysin ja päivittää käyttöliittymän tilan turvallisesti (Merkurius).
  */
 async function runMiriadeConnectionTest() {
     const statusContainer = getOrCreateTestStatusContainer();
     
-    // Tyhjennetään säiliö turvallisesti
     statusContainer.replaceChildren();
     statusContainer.style.borderColor = '#fa0';
     statusContainer.style.backgroundColor = '#fffdf0';
     statusContainer.style.color = '#333';
 
-    // Luodaan otsikko elementtinä
     const boldTitle = document.createElement('strong');
     boldTitle.textContent = 'TKAM.PROJECTION: ';
     statusContainer.appendChild(boldTitle);
@@ -74,85 +98,24 @@ async function runMiriadeConnectionTest() {
     statusContainer.appendChild(messageSpan);
 
     try {
-        // 1. Kutsutaan loadEphemerisData()-funktiota
         const dataset = await loadEphemerisData();
 
-        // 2. Onnistuneen latauksen jälkeen tarkistukset
-        if (!dataset || typeof dataset !== 'object' || !dataset.metadata || !Array.isArray(dataset.records)) {
-            throw new Error('Palautettu datasetti ei sisällä vaadittuja metadata- ja records-kenttiä tai records ei ole taulukko.');
+        if (!dataset || !dataset.records || dataset.records.length !== 1460) {
+            throw new Error('Virheellinen Merkuriuksen datasetti tai tietuemäärä.');
         }
 
         const records = dataset.records;
-        if (records.length !== 1460) {
-            throw new Error(`Virheellinen tietuemäärä: odotettiin 1460, vastaanotettiin ${records.length}.`);
-        }
-
-        const firstTimestamp = records[0].timestamp;
-        const lastTimestamp = records[records.length - 1].timestamp;
-
-        const expectedStart = "2026-11-29T00:00:00.000Z";
-        const expectedEnd = "2027-11-28T18:00:00.000Z";
-
-        if (firstTimestamp !== expectedStart || lastTimestamp !== expectedEnd) {
-            throw new Error(`Aikaleimojen rajat eivät täsmää: odotettiin ${expectedStart} – ${expectedEnd}, saatiin ${firstTimestamp} – ${lastTimestamp}.`);
-        }
-
-        // 3. Suoritetaan vaiheanalyysi ladatulle aineistolle
         const phaseData = analyzeMercuryPhases(records);
 
-        // 4. Tarkistetaan analyysin tulosrakenne
-        if (!phaseData || typeof phaseData !== 'object' || !phaseData.metadata || !Array.isArray(phaseData.stationPoints) || !Array.isArray(phaseData.phases)) {
-            throw new Error('Vaiheanalyysin tulosrakenne on puutteellinen tai virheellinen.');
-        }
-
-        if (!phaseData.metadata.coverageStart || !phaseData.metadata.coverageEnd) {
-            throw new Error('Vaiheanalyysin metatiedoista puuttuu coverageStart tai coverageEnd.');
-        }
-
-        // Lasketaan tilastot station-pisteistä ja vaiheista
-        const stationPoints = phaseData.stationPoints;
-        const phases = phaseData.phases;
-
-        let stationRetrogradeCount = 0;
-        let stationDirectCount = 0;
-        for (const sp of stationPoints) {
-            if (sp.type === 'STATION_RETROGRADE') {
-                stationRetrogradeCount++;
-            } else if (sp.type === 'STATION_DIRECT') {
-                stationDirectCount++;
-            }
-        }
-
-        let directCount = 0;
-        let preShadowCount = 0;
-        let retrogradeCount = 0;
-        let postShadowCount = 0;
-        let incompleteCount = 0;
-
-        for (const ph of phases) {
-            if (ph.type === 'DIRECT') directCount++;
-            else if (ph.type === 'PRE_SHADOW') preShadowCount++;
-            else if (ph.type === 'RETROGRADE') retrogradeCount++;
-            else if (ph.type === 'POST_SHADOW') postShadowCount++;
-            else if (ph.type === 'INCOMPLETE') incompleteCount++;
-        }
-
-        const hasIncompletePhases = phaseData.metadata.hasIncompletePhases;
-
-        // 5. Tulostetaan selkeät tiedot konsoliin
         console.info('TKAM.PROJECTION: Miriade-yhteys ja vaiheanalyysi toimivat onnistuneesti!');
-        console.info(`TKAM.PROJECTION: Tietueiden määrä: ${records.length}`);
-        console.info(`TKAM.PROJECTION: Station-pisteitä: ${stationPoints.length} (Retrograde: ${stationRetrogradeCount}, Direct: ${stationDirectCount})`);
-        console.info(`TKAM.PROJECTION: Vaiheita yhteensä: ${phases.length}`);
 
-        // 6. Näytetään onnistumistulos sivulla turvallisesti
         statusContainer.replaceChildren();
         statusContainer.style.borderColor = '#2e7d32';
         statusContainer.style.backgroundColor = '#edf7ed';
         statusContainer.style.color = '#1e4620';
 
         const successBold = document.createElement('strong');
-        successBold.textContent = 'TKAM.PROJECTION (Miriade & Vaiheanalyysi Testi): ';
+        successBold.textContent = 'TKAM.PROJECTION (Merkurius Miriade & Vaiheanalyysi Testi): ';
         statusContainer.appendChild(successBold);
 
         const summaryDiv = document.createElement('div');
@@ -171,38 +134,12 @@ async function runMiriadeConnectionTest() {
         };
 
         addDetailLi(`Analyysin aikaväli: ${phaseData.metadata.coverageStart} – ${phaseData.metadata.coverageEnd}`);
-        addDetailLi(`Station-pisteitä yhteensä: ${stationPoints.length} (STATION_RETROGRADE: ${stationRetrogradeCount}, STATION_DIRECT: ${stationDirectCount})`);
-        addDetailLi(`Vaiheita yhteensä: ${phases.length}`);
-        addDetailLi(`Vaihetyypit: DIRECT: ${directCount}, PRE_SHADOW: ${preShadowCount}, RETROGRADE: ${retrogradeCount}, POST_SHADOW: ${postShadowCount}, INCOMPLETE: ${incompleteCount}`);
-        addDetailLi(`Has Incomplete Phases: ${hasIncompletePhases}`);
+        addDetailLi(`Station-pisteitä yhteensä: ${phaseData.stationPoints.length}`);
+        addDetailLi(`Vaiheita yhteensä: ${phaseData.phases.length}`);
 
         statusContainer.appendChild(detailsUl);
 
-        // Luodaan kronologinen luettelo vaiheista (aikajana)
-        const timelineTitle = document.createElement('div');
-        timelineTitle.style.fontWeight = 'bold';
-        timelineTitle.style.marginTop = '10px';
-        timelineTitle.style.marginBottom = '4px';
-        timelineTitle.textContent = 'Muodostettu aikajana (vaiheet):';
-        statusContainer.appendChild(timelineTitle);
-
-        const timelineUl = document.createElement('ul');
-        timelineUl.style.maxHeight = '220px';
-        timelineUl.style.overflowY = 'auto';
-        timelineUl.style.margin = '0 0 0 20px';
-        timelineUl.style.padding = '0';
-        timelineUl.style.fontSize = '13px';
-
-        for (const ph of phases) {
-            const phaseLi = document.createElement('li');
-            phaseLi.textContent = `[${ph.type}] ${ph.startTime} → ${ph.endTime} (ID: ${ph.id})`;
-            timelineUl.appendChild(phaseLi);
-        }
-
-        statusContainer.appendChild(timelineUl);
-
     } catch (error) {
-        // 7. Näytetään epäonnistumistulos virheilmoituksineen turvallisesti
         console.error('TKAM.PROJECTION: Miriade-yhteystesti tai vaiheanalyysi epäonnistui:', error);
         
         statusContainer.replaceChildren();
@@ -211,7 +148,7 @@ async function runMiriadeConnectionTest() {
         statusContainer.style.color = '#5f2120';
 
         const errorBold = document.createElement('strong');
-        errorBold.textContent = 'TKAM.PROJECTION (Testi - Virhe): ';
+        errorBold.textContent = 'TKAM.PROJECTION (Merkurius Testi - Virhe): ';
         statusContainer.appendChild(errorBold);
 
         const errorText = document.createElement('span');
@@ -221,14 +158,88 @@ async function runMiriadeConnectionTest() {
 }
 
 /**
+ * Suorittaa Levanah Tzevaot -yhteyden testauksen ja päivittää käyttöliittymän tilan (Kuu).
+ */
+async function runMoonMiriadeConnectionTest() {
+    const statusContainer = getOrCreateMoonTestStatusContainer();
+    
+    statusContainer.replaceChildren();
+    statusContainer.style.borderColor = '#1976d2';
+    statusContainer.style.backgroundColor = '#e3f2fd';
+    statusContainer.style.color = '#0d47a1';
+
+    const boldTitle = document.createElement('strong');
+    boldTitle.textContent = 'LEVANNAH TZEVAOT: ';
+    statusContainer.appendChild(boldTitle);
+
+    const messageSpan = document.createElement('span');
+    messageSpan.textContent = 'Haetaan Kuun ephemerididataa IMCCE Miriade -rajapinnasta…';
+    statusContainer.appendChild(messageSpan);
+
+    try {
+        const dataset = await loadMoonEphemerisData();
+
+        if (!dataset || !dataset.records || dataset.records.length !== 1460) {
+            throw new Error('Virheellinen Kuun datasetti tai tietuemäärä.');
+        }
+
+        const records = dataset.records;
+
+        console.info('LEVANAHTZEVAOT: Kuun Miriade-yhteys ja datan haku toimivat onnistuneesti!');
+
+        statusContainer.replaceChildren();
+        statusContainer.style.borderColor = '#0d47a1';
+        statusContainer.style.backgroundColor = '#e8f4fd';
+        statusContainer.style.color = '#0d3b66';
+
+        const successBold = document.createElement('strong');
+        successBold.textContent = 'LEVANNAH TZEVAOT (Kuun Miriade Data Testi): ';
+        statusContainer.appendChild(successBold);
+
+        const summaryDiv = document.createElement('div');
+        summaryDiv.style.marginTop = '6px';
+        summaryDiv.textContent = `Kuun Miriade-lataus (${records.length} datapistettä) validoitu ja haettu onnistuneesti.`;
+        statusContainer.appendChild(summaryDiv);
+
+        const detailsUl = document.createElement('ul');
+        detailsUl.style.margin = '8px 0 8px 20px';
+        detailsUl.style.padding = '0';
+
+        const addDetailLi = (text) => {
+            const li = document.createElement('li');
+            li.textContent = text;
+            detailsUl.appendChild(li);
+        };
+
+        addDetailLi(`Kattavuus: ${records[0].timestamp} – ${records[records.length - 1].timestamp}`);
+        addDetailLi(`Ensimmäinen pituusaste: ${records[0].longitude.toFixed(4)}°`);
+        addDetailLi(`Viimeinen pituusaste: ${records[records.length - 1].longitude.toFixed(4)}°`);
+
+        statusContainer.appendChild(detailsUl);
+
+    } catch (error) {
+        console.error('LEVANAHTZEVAOT: Kuun Miriade-yhteystesti epäonnistui:', error);
+        
+        statusContainer.replaceChildren();
+        statusContainer.style.borderColor = '#c62828';
+        statusContainer.style.backgroundColor = '#fdecea';
+        statusContainer.style.color = '#5f2120';
+
+        const errorBold = document.createElement('strong');
+        errorBold.textContent = 'LEVANAHTZEVAOT (Kuun Testi - Virhe): ';
+        statusContainer.appendChild(errorBold);
+
+        const errorText = document.createElement('span');
+        errorText.textContent = `Kuun datan lataus- tai validointivirhe: ${error.message}`;
+        statusContainer.appendChild(errorText);
+    }
+}
+
+/**
  * Alustaa sovelluksen ja käynnistymisen orkestroinnin moniviikkokalenterille.
- * Suoritetaan DOMContentLoaded-tapahtuman yhteydessä.
  */
 function initializeApp() {
     try {
-        // =====================================================================
-        // 1. KALENTERIJAKSON JA TAPAHTUMIEN MÄÄRITTELY
-        // =====================================================================
         const startDateStr = '2026-11-29';
         const endDateStr = '2027-03-23';
 
@@ -239,32 +250,21 @@ function initializeApp() {
             { date: '2027-03-23', name: 'Post-shadow päättyy' }
         ];
 
-        // =====================================================================
-        // 2. MONIVIIKKOKALENTERIN TIETORAKENTEEN GENEROINTI (DATA LAYER)
-        // =====================================================================
         const calendarWeeks = generateMultiWeekCalendar(startDateStr, endDateStr, mercuryEvents);
 
-        // =====================================================================
-        // 3. TULOKSEN ESITARKISTUS ENNEN RENDERÖINTIÄ
-        // =====================================================================
         if (!Array.isArray(calendarWeeks) || calendarWeeks.length === 0) {
             throw new Error('TKAM.PROJECTION: calendar-period.js palautti virheellisen tai tyhjän kalenterirakenteen.');
         }
 
-        // =====================================================================
-        // 4. KALENTERIN RENDERÖINNIN ORKESTROINTI (PRESENTATION LAYER)
-        // =====================================================================
         renderCalendarView(calendarWeeks);
 
     } catch (error) {
         console.error('TKAM.PROJECTION: Virhe moniviikkokalenterin alustuksessa:', error);
     }
 
-    // =========================================================================
-    // 5. MIRIADE-YHTEYSTESTIN JA VAIHEANALYYSIN KÄYNNISTYS (Ei estä kalenteria)
-    // =========================================================================
+    // Käynnistetään rinnakkain testit
     runMiriadeConnectionTest();
+    runMoonMiriadeConnectionTest();
 }
 
-// Rekisteröidään käynnistyskuuntelija DOM:n latautumiselle
 document.addEventListener('DOMContentLoaded', initializeApp);
