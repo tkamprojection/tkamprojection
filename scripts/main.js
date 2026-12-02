@@ -25,7 +25,7 @@ import { generateMultiWeekCalendar } from './data/calendar-period.js';
 import { renderCalendarView } from './presentation/calendar-view.js';
 import { loadEphemerisData } from './data/mercury-ephemeris.js';
 import { analyzeMercuryPhases } from './data/mercury-phase-model.js';
-import { loadMoonEphemerisData } from './data/moon-data-test.js';
+import { loadMoonEphemerisData, saveMoonJsonToDevice } from './data/moon-data-test.js';
 
 /**
  * Luo tai hakee DOM-elementin Miriade-testin ja vaiheanalyysin tilan näyttämistä varten (Merkurius).
@@ -193,7 +193,7 @@ async function runMoonMiriadeConnectionTest() {
         statusContainer.style.color = '#0d3b66';
 
         const successBold = document.createElement('strong');
-        successBold.textContent = 'LEVANNAH TZEVAOT (Kuun Miriade Data Testi): ';
+        successBold.textContent = 'LEVANAHTZEVAOT (Kuun Miriade Data Testi): ';
         statusContainer.appendChild(successBold);
 
         const summaryDiv = document.createElement('div');
@@ -216,6 +216,31 @@ async function runMoonMiriadeConnectionTest() {
         addDetailLi(`Viimeinen pituusaste: ${records[records.length - 1].longitude.toFixed(4)}°`);
 
         statusContainer.appendChild(detailsUl);
+
+        // Lisätään painike JSON-tiedoston lataamiseksi laitteelle
+        const buttonContainer = document.createElement('div');
+        buttonContainer.style.marginTop = '12px';
+
+        const downloadButton = document.createElement('button');
+        downloadButton.textContent = '📥 Tallenna Kuun JSON-data laitteelle';
+        downloadButton.style.padding = '6px 12px';
+        downloadButton.style.fontSize = '13px';
+        downloadButton.style.cursor = 'pointer';
+        downloadButton.style.backgroundColor = '#1976d2';
+        downloadButton.style.color = '#ffffff';
+        downloadButton.style.border = 'none';
+        downloadButton.style.borderRadius = '4px';
+
+        downloadButton.addEventListener('click', () => {
+            try {
+                saveMoonJsonToDevice('levanah-tzevaot-moon-ephemeris.json');
+            } catch (err) {
+                alert('Tiedoston tallennus epäonnistui: ' + err.message);
+            }
+        });
+
+        buttonContainer.appendChild(downloadButton);
+        statusContainer.appendChild(buttonContainer);
 
     } catch (error) {
         console.error('LEVANAHTZEVAOT: Kuun Miriade-yhteystesti epäonnistui:', error);

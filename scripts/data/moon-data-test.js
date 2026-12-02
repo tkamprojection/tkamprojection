@@ -166,6 +166,32 @@ export function getMoonEphemerisMetadata() {
 }
 
 /**
+ * Tallentaa haetun kuudatan JSON-tiedostona käyttäjän laitteelle.
+ * 
+ * @param {string} filename - Tiedoston nimi (oletus: 'levanah-tzevaot-moon-ephemeris.json')
+ */
+export function saveMoonJsonToDevice(filename = 'levanah-tzevaot-moon-ephemeris.json') {
+    if (!cachedMoonDataset) {
+        throw new Error("LEVANAHTZEVAOT: Ei tallennettavaa dataa. Hae ephemerididata ensin.");
+    }
+    const dataToSave = {
+        metadata: getMoonEphemerisMetadata(),
+        records: getMoonEphemerisRecords()
+    };
+    const jsonString = JSON.stringify(dataToSave, null, 2);
+    const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8;' });
+    const downloadUrl = URL.createObjectURL(blob);
+    
+    const downloadLink = document.createElement('a');
+    downloadLink.href = downloadUrl;
+    downloadLink.download = filename;
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+    URL.revokeObjectURL(downloadUrl);
+}
+
+/**
  * Validoi Miriade-vastauksen ylätason rakenteen ja metatiedot Kuulle.
  * 
  * @param {Object} dataset - Validoitava datasetti
@@ -320,7 +346,7 @@ function validateUTCTimestamp(timestampStr) {
         dateObj.getUTCHours() !== hour ||
         dateObj.getUTCMinutes() !== minute ||
         dateObj.getUTCSeconds() !== second ||
-        dateObj.getUTCMilliseconds() !== ms
+        dateObj.getUTMilliseconds() !== ms
     ) {
         throw new Error(`LEVANAHTZEVAOT: Mahdoton kalenteriaika: ${timestampStr}`);
     }
