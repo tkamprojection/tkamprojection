@@ -346,7 +346,7 @@ function validateUTCTimestamp(timestampStr) {
         dateObj.getUTCHours() !== hour ||
         dateObj.getUTCMinutes() !== minute ||
         dateObj.getUTCSeconds() !== second ||
-        dateObj.getUTMilliseconds() !== ms
+        dateObj.getUTCMilliseconds() !== ms
     ) {
         throw new Error(`LEVANAHTZEVAOT: Mahdoton kalenteriaika: ${timestampStr}`);
     }

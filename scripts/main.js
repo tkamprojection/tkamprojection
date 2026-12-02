@@ -52,6 +52,7 @@ function getOrCreateTestStatusContainer() {
 
 /**
  * Luo tai hakee DOM-elementin Levanah Tzevaot -testin tilan näyttämistä varten (Kuu).
+ * Taustaväri on hopeisen harmaa.
  * 
  * @returns {HTMLElement} Kuun testin tilaelementti
  */
@@ -65,8 +66,9 @@ function getOrCreateMoonTestStatusContainer() {
         container.style.fontFamily = 'sans-serif';
         container.style.fontSize = '14px';
         container.style.borderRadius = '4px';
-        container.style.border = '1px solid #ccc';
-        container.style.backgroundColor = '#f4f6f8';
+        container.style.border = '1px solid #ced4da';
+        container.style.backgroundColor = '#f0f2f5'; // Hopeisen harmaa tausta
+        container.style.color = '#333333';
         
         const mercuryContainer = document.getElementById('miriade-test-status');
         if (mercuryContainer && mercuryContainer.nextSibling) {
@@ -164,9 +166,9 @@ async function runMoonMiriadeConnectionTest() {
     const statusContainer = getOrCreateMoonTestStatusContainer();
     
     statusContainer.replaceChildren();
-    statusContainer.style.borderColor = '#1976d2';
-    statusContainer.style.backgroundColor = '#e3f2fd';
-    statusContainer.style.color = '#0d47a1';
+    statusContainer.style.borderColor = '#adb5bd';
+    statusContainer.style.backgroundColor = '#f0f2f5';
+    statusContainer.style.color = '#333333';
 
     const boldTitle = document.createElement('strong');
     boldTitle.textContent = 'LEVANNAH TZEVAOT: ';
@@ -188,9 +190,9 @@ async function runMoonMiriadeConnectionTest() {
         console.info('LEVANAHTZEVAOT: Kuun Miriade-yhteys ja datan haku toimivat onnistuneesti!');
 
         statusContainer.replaceChildren();
-        statusContainer.style.borderColor = '#0d47a1';
-        statusContainer.style.backgroundColor = '#e8f4fd';
-        statusContainer.style.color = '#0d3b66';
+        statusContainer.style.borderColor = '#adb5bd';
+        statusContainer.style.backgroundColor = '#f0f2f5';
+        statusContainer.style.color = '#333333';
 
         const successBold = document.createElement('strong');
         successBold.textContent = 'LEVANAHTZEVAOT (Kuun Miriade Data Testi): ';
@@ -226,7 +228,7 @@ async function runMoonMiriadeConnectionTest() {
         downloadButton.style.padding = '6px 12px';
         downloadButton.style.fontSize = '13px';
         downloadButton.style.cursor = 'pointer';
-        downloadButton.style.backgroundColor = '#1976d2';
+        downloadButton.style.backgroundColor = '#495057';
         downloadButton.style.color = '#ffffff';
         downloadButton.style.border = 'none';
         downloadButton.style.borderRadius = '4px';
