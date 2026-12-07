@@ -23,7 +23,8 @@
 
 import { generateMultiWeekCalendar } from './data/calendar-period.js';
 import { renderCalendarView } from './presentation/calendar-view.js';
-import { loadEphemerisData } from './data/mercury-ephemeris.js';
+import { loadEphemerisData, saveEphemerisJsonToDevice } from './data/mercury-ephemeris.js';
+import { buildMercuryCalendarData } from './data/mercury-calendar-projection.js';
 import { analyzeMercuryPhases } from './data/mercury-phase-model.js';
 import { loadMoonEphemerisData, saveMoonJsonToDevice } from './data/moon-data-test.js';
 
@@ -108,6 +109,9 @@ async function runMiriadeConnectionTest() {
 
         const records = dataset.records;
         const phaseData = analyzeMercuryPhases(records);
+        const calendarWeeks = generateMultiWeekCalendar('2026-11-29', '2027-03-23', []);
+        buildMercuryCalendarData(calendarWeeks, phaseData, records);
+        renderCalendarView(calendarWeeks, records);
 
         console.info('TKAM.PROJECTION: Miriade-yhteys ja vaiheanalyysi toimivat onnistuneesti!');
 
@@ -139,7 +143,13 @@ async function runMiriadeConnectionTest() {
         addDetailLi(`Station-pisteitä yhteensä: ${phaseData.stationPoints.length}`);
         addDetailLi(`Vaiheita yhteensä: ${phaseData.phases.length}`);
 
+        addDetailLi('All returned Miriade fields are retained and used in weekly summaries.');
         statusContainer.appendChild(detailsUl);
+        const downloadButton = document.createElement('button');
+        downloadButton.textContent = 'Download complete Mercury JSON';
+        downloadButton.style.padding = '6px 12px';
+        downloadButton.addEventListener('click', () => saveEphemerisJsonToDevice());
+        statusContainer.appendChild(downloadButton);
 
     } catch (error) {
         console.error('TKAM.PROJECTION: Miriade-yhteystesti tai vaiheanalyysi epäonnistui:', error);
@@ -270,14 +280,7 @@ function initializeApp() {
         const startDateStr = '2026-11-29';
         const endDateStr = '2027-03-23';
 
-        const mercuryEvents = [
-            { date: '2027-01-25', name: 'Pre-shadow alkaa' },
-            { date: '2027-02-09', name: 'Näennäinen retrogradinen liike alkaa' },
-            { date: '2027-03-03', name: 'Station direct' },
-            { date: '2027-03-23', name: 'Post-shadow päättyy' }
-        ];
-
-        const calendarWeeks = generateMultiWeekCalendar(startDateStr, endDateStr, mercuryEvents);
+        const calendarWeeks = generateMultiWeekCalendar(startDateStr, endDateStr, []);
 
         if (!Array.isArray(calendarWeeks) || calendarWeeks.length === 0) {
             throw new Error('TKAM.PROJECTION: calendar-period.js palautti virheellisen tai tyhjän kalenterirakenteen.');

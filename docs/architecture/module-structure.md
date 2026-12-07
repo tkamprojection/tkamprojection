@@ -39,8 +39,11 @@ scripts/
 │   └── state.js
 │
 ├── data/
-│   ├── schema.js
-│   └── sample-data.js
+│   ├── calendar-period.js
+│   ├── mercury-ephemeris.js
+│   ├── mercury-phase-model.js
+│   ├── mercury-calendar-projection.js
+│   └── moon-data-test.js
 │
 ├── signals/
 │   ├── signal-model.js
@@ -297,3 +300,7 @@ Tätä dokumenttia päivitetään aina, kun moduulien vastuut, riippuvuudet tai 
 Dokumentin tulee vastata hyväksyttyä arkkitehtuuria ja todellista toteutustilannetta.
 
 Mahdolliset rakenteelliset muutokset hyväksytetään käyttäjällä ennen toteutusta.
+
+## Mercury data path (implemented)
+
+mercury-ephemeris.js fetches and validates the Miriade response. It retains response metadata and the untouched source row on each sample, alongside normalized numeric fields. mercury-phase-model.js derives phase intervals and stations from longitude. mercury-calendar-projection.js maps those events to calendar dates and computes weekly summaries for every numeric Miriade field. The presentation modules render per-week longitude samples, phase state, events, and the metric summary table. Mercury JSON export includes metadata, normalized fields, and original source rows.

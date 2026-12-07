@@ -116,9 +116,15 @@ export function renderWeekView(viewData, targetContainer) {
 
         dayCard.appendChild(dayHeader);
 
-        // Tyhjä sisältöalue tulevaa tietoa varten
         const contentArea = document.createElement('div');
         contentArea.className = 'tkam-day-content';
+        for (const event of dayItem.mercuryEvents || []) {
+            const eventEl = document.createElement('p');
+            eventEl.className = 'tkam-mercury-event';
+            eventEl.textContent = event.name;
+            if (event.timestamp) eventEl.title = event.timestamp;
+            contentArea.appendChild(eventEl);
+        }
         dayCard.appendChild(contentArea);
 
         gridEl.appendChild(dayCard);

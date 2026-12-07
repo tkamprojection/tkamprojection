@@ -10,16 +10,16 @@ The app currently:
 
 - builds a calendar for a fixed date range using Gregorian dates and ISO 8601 weeks;
 - renders each week, its days, a SIGNAL area, and a weekly projection area;
-- attaches sample Mercury event labels to calendar days;
 - fetches six hourly Mercury and Moon ephemeris data from the IMCCE Miriade service;
-- validates and normalizes the returned data in memory, and analyzes Mercury motion phases.
+- preserves complete Mercury response metadata and every raw row, with normalized longitude, latitude, distance, magnitude, phase angle, elongation, angular motion, and radial velocity fields;
+- derives Mercury phase and station events from the ephemeris, renders each week's longitude samples, and summarizes the returned metrics in the weekly projection.
 
-The calendar range and sample events are currently set in `scripts/main.js`. The ephemeris fetches run when the page starts and report their status in the UI. They require a network connection and may depend on the browser allowing requests to the Miriade service. The Moon data module also contains a function for downloading the fetched data as JSON.
+The calendar range is currently set in scripts/main.js. The ephemeris fetches run when the page starts and report their status in the UI. They require a network connection and may depend on the browser allowing requests to the Miriade service. The Mercury and Moon data modules expose JSON download functions for fetched data.
 
 ## Code layout
 
 - `scripts/core/` — date parsing and ISO week calculations.
-- `scripts/data/` — calendar data generation, ephemeris loading and analysis, and related data helpers.
+- `scripts/data/` — calendar generation, Mercury and Moon ephemeris loaders, Mercury phase analysis, and weekly Mercury projection data.
 - `scripts/signals/` — reserved for signal modeling, locking, and tracking; these modules are currently empty.
 - `scripts/presentation/` — DOM rendering for calendar, week, signal, and projection views.
 - `styles/` — application layout, calendar styling, and responsive presentation.

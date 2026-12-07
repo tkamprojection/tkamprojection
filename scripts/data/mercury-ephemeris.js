@@ -13,12 +13,13 @@
  * - Moduuli vastaa Miriade-kyselyn muodostamisesta, vastauksen JSON-rakenteen validoinnista, 
  *   DMS-merkkijonojen muuntamisesta desimaaliasteiksi, UTC-aikaleimoista ilman Z-päätettä 
  *   käyttäen turvallista `setUTCFullYear`-menetelmää (välttäen kaksinumeroisten vuosien 1900-tulkintaa), 
- *   6 tunnin näytteenottovälistä (1460 datapistettä) sekä sisäisestä muistinhallinnasta ja kapseloinnista.
+ *   6 tunnin näytteenottovälistä (1460 datapistettä), kaikkien palautuvien numeeristen havaintojen normalisoinnista,
+ *   alkuperäisten rivien ja vastausmetatietojen säilyttämisestä sekä muistinhallinnasta ja kapseloinnista.
  * - Lähteen aikaleimat validoidaan UTC-aikoina ilman "Z"-päätettä Miriade-rajapinnan palauttaman 
  *   muodon mukaisesti, mutta moduulin ulospäin tarjoamat tietueet normalisoidaan eksplisiittisiksi 
  *   ISO 8601 UTC -aikaleimoiksi "Z"-päätteellä (esim. "2026-11-29T00:00:00.000Z"), jotta ne 
  *   vastaavat vaihemallin vaatimuksia.
- * - Moduuli ei sisällä DOM-manipulaatiota, grafiikan renderöintiä eikä astronomista laskentaa.
+ * - Moduuli ei sisällä DOM-manipulaatiota, grafiikan renderöintiä eikä astronomista laskentaa. JSON-vienti on erillinen käyttöliittymälle tarkoitettu apufunktio.
  * 
  * 2. Kapselointi ja tietojen muuttumattomuus
  * - Sisäinen välimuisti (`cachedEphemerisDataset`) alustetaan atomisesti vasta validoinnin jälkeen.
@@ -100,7 +101,16 @@ export function initializeEphemerisData(dataset) {
         const normalizedTimestamp = record.Date.endsWith("Z") ? record.Date : record.Date + "Z";
         normalizedRecords.push({
             timestamp: normalizedTimestamp,
-            longitude: normalizedLon
+            longitude: normalizedLon,
+            latitude: convertDmsToDecimal(record.Latitude),
+            distanceAu: toFiniteNumber(record.Dobs, 'Dobs'),
+            apparentMagnitude: toFiniteNumber(record.VMag, 'VMag'),
+            phaseAngleDegrees: toFiniteNumber(record.Phase, 'Phase'),
+            solarElongationDegrees: toFiniteNumber(record['Elong.'], 'Elong.'),
+            longitudeMotionArcsecPerMinute: toFiniteNumber(record.muLoncosLat, 'muLoncosLat'),
+            latitudeMotionArcsecPerMinute: toFiniteNumber(record.muLat, 'muLat'),
+            radialVelocityKmPerSecond: toFiniteNumber(record.RV, 'RV'),
+            sourceRecord: deepCopyObject(record)
         });
     }
 
@@ -111,6 +121,7 @@ export function initializeEphemerisData(dataset) {
             ephemeris: deepCopyObject(dataset.ephemeris),
             datacol: deepCopyObject(dataset.datacol),
             unit: deepCopyObject(dataset.unit),
+            source: copyResponseMetadata(dataset),
             projectQuery: {
                 targetName: "p:Mercury",
                 observer: "500",
@@ -161,6 +172,7 @@ export function getEphemerisMetadata() {
         ephemeris: deepCopyObject(cachedEphemerisDataset.metadata.ephemeris),
         datacol: deepCopyObject(cachedEphemerisDataset.metadata.datacol),
         unit: deepCopyObject(cachedEphemerisDataset.metadata.unit),
+        source: deepCopyObject(cachedEphemerisDataset.metadata.source),
         projectQuery: deepCopyObject(cachedEphemerisDataset.metadata.projectQuery)
     };
 }
@@ -268,6 +280,10 @@ function validateDatasetRecords(dataRecords) {
         previousTime = currentTime;
 
         validateDmsStringFormat(record.Longitude);
+        validateDmsStringFormat(record.Latitude);
+        for (const field of ['Dobs', 'VMag', 'Phase', 'Elong.', 'muLoncosLat', 'muLat', 'RV']) {
+            toFiniteNumber(record[field], field);
+        }
     }
 }
 
@@ -284,8 +300,11 @@ function validateRecordObject(record) {
     if (typeof record.Date !== 'string') {
         throw new Error("TKAM.PROJECTION: Tietueen 'Date' puuttuu tai ei ole merkkijono.");
     }
-    if (typeof record.Longitude !== 'string') {
-        throw new Error("TKAM.PROJECTION: Tietueen 'Longitude' puuttuu tai ei ole merkkijono.");
+    for (const field of ['Longitude', 'Latitude']) {
+        if (typeof record[field] !== 'string') throw new Error("TKAM.PROJECTION: Tietueen '" + field + "' puuttuu tai ei ole merkkijono.");
+    }
+    for (const field of ['Dobs', 'VMag', 'Phase', 'Elong.', 'muLoncosLat', 'muLat', 'RV']) {
+        if (record[field] === undefined || record[field] === null || record[field] === '') throw new Error("TKAM.PROJECTION: Tietueen '" + field + "' puuttuu.");
     }
 }
 
@@ -456,14 +475,33 @@ export function evaluateMotionDirection(prevLon, currLon) {
  * @returns {Array<Object>} Kopio tietuetaulukosta
  */
 function deepCopyRecords(records) {
-    const copy = [];
-    for (const record of records) {
-        copy.push({
-            timestamp: record.timestamp,
-            longitude: record.longitude
-        });
+    return records.map((record) => deepCopyObject(record));
+}
+
+function toFiniteNumber(value, fieldName) {
+    const number = typeof value === 'number' ? value : Number(value);
+    if (!Number.isFinite(number)) throw new Error("TKAM.PROJECTION: Miriade-kenttä '" + fieldName + "' ei ole äärellinen numero.");
+    return number;
+}
+
+function copyResponseMetadata(dataset) {
+    const metadata = {};
+    for (const [key, value] of Object.entries(dataset)) {
+        if (key !== 'data') metadata[key] = deepCopyObject(value);
     }
-    return copy;
+    return metadata;
+}
+
+/** Download the complete normalized dataset and original Miriade rows as JSON. */
+export function saveEphemerisJsonToDevice(filename = 'tkam-mercury-ephemeris.json') {
+    if (!cachedEphemerisDataset) throw new Error('TKAM.PROJECTION: Ephemerididataa ei ole alustettu.');
+    const blob = new Blob([JSON.stringify({ metadata: getEphemerisMetadata(), records: getEphemerisRecords() }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
 }
 
 /**

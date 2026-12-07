@@ -164,3 +164,9 @@
         gap: 0.75rem;
     }
 }
+.tkam-day-content { background: #fff; border-style: solid; padding: .5rem; }
+.tkam-mercury-event { margin: .25rem 0; font-size: .8rem; }
+.tkam-signal-inner-wrapper svg { display: block; width: 100%; height: auto; background: #fff; }
+.tkam-projection-inner-wrapper { padding: .75rem; background: #fff; overflow-x: auto; }
+.tkam-projection-inner-wrapper table { border-collapse: collapse; width: 100%; font-size: .8rem; }
+.tkam-projection-inner-wrapper th, .tkam-projection-inner-wrapper td { text-align: left; padding: .35rem; border-bottom: 1px solid #e1e4e8; }

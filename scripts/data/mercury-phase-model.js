@@ -36,7 +36,7 @@
  * 
  * 2. Vastuiden ulkopuolelle jäävät asiat
  * - Moduuli ei käsittele DOM-elementtejä, SVG-grafiikkaa, CSS-tyylejä eikä käyttöliittymälogiikkaa.
- * - Moduuli ei suorita verkkopyyntöjä eikä hae ephemerididataa verkosta.
+ * - Moduuli ei suorita verkkopyyntöjä eikä hae ephemerididataa verkosta. Viikkokoostetta käyttää mercury-calendar-projection.js.
  * 
  * 3. Riippuvuudet
  * - Moduuli on riippuvainen valmiiksi validoiduista ephemeriditietueista (scripts/data/mercury-ephemeris.js).

@@ -50,9 +50,10 @@ import { renderProjectionView } from './projection-view.js';
  * pystysuunnassa vieritettävänä näkymänä turvallisesti väliaikaisen wrapperin kautta.
  * 
  * @param {Array<Object>} calendarWeeks - Kalenteriviikkoentiteettien taulukko
+ * @param {Array<Object>} mercuryRecords - Valinnaiset normalisoidut Merkuriusnäytteet, viikkokohtaisesti rajattavaksi
  * @throws {Error} Jos syötedata on virheellinen, tyhjä tai sisältää päällekkäisiä tunnisteita
  */
-export function renderCalendarView(calendarWeeks) {
+export function renderCalendarView(calendarWeeks, mercuryRecords = []) {
     // =========================================================================
     // 1. PERUSVALIDOINTI JA RAKENTEEN TARKISTUS
     // =========================================================================
@@ -111,7 +112,11 @@ export function renderCalendarView(calendarWeeks) {
         if (!signalContentEl) {
             throw new Error(`TKAM.PROJECTION: renderWeekView ei tuottanut .tkam-signal-content -elementtiä viikolle ${weekEntity.meta.weekId}.`);
         }
-        renderSignalContent(weekEntity.signal, signalContentEl);
+        const firstDay = weekEntity.days[0].dateString + 'T00:00:00.000Z';
+        const lastDayExclusive = new Date(weekEntity.days[weekEntity.days.length - 1].dateString + 'T00:00:00.000Z');
+        lastDayExclusive.setUTCDate(lastDayExclusive.getUTCDate() + 1);
+        const weekRecords = mercuryRecords.filter((row) => row.timestamp >= firstDay && row.timestamp < lastDayExclusive.toISOString());
+        renderSignalContent({ ...weekEntity.signal, records: weekRecords }, signalContentEl);
 
         // C. WEEKLY PROJECTION -OSIO
         const projectionSection = document.createElement('section');
