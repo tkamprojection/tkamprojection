@@ -39,7 +39,7 @@ jobs:
 
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_first.outputs.page_url || steps.deployment_second.outputs.page_url || steps.deployment_final.outputs.page_url }}
 
     steps:
       # Retrieve the repository contents.
@@ -55,8 +55,41 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: web-app/
+          name: github-pages-${{ github.run_attempt }}
 
-      # Publish the application.
+      # Pages artifact metadata can become visible shortly after upload completes.
+      # Retry deployment without uploading another copy of the artifact.
       - name: Deploy to GitHub Pages
-        id: deployment
+        id: deployment_first
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+        continue-on-error: true
+
+      - name: Wait before deployment retry
+        if: steps.deployment_first.outcome == 'failure'
+        run: sleep 5
+
+      - name: Retry Pages deployment
+        id: deployment_second
+        if: steps.deployment_first.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+        continue-on-error: true
+
+      - name: Wait before final deployment retry
+        if: steps.deployment_second.outcome == 'failure'
+        run: sleep 10
+
+      - name: Final Pages deployment attempt
+        id: deployment_final
+        if: steps.deployment_second.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+        continue-on-error: true
+
+      - name: Fail if Pages deployment did not succeed
+        if: steps.deployment_first.outcome == 'failure' && steps.deployment_second.outcome == 'failure' && steps.deployment_final.outcome == 'failure'
+        run: exit 1
