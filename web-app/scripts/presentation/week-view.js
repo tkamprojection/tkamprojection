@@ -1,3 +1,5 @@
+import { renderDayView } from './day-view.js';
+
 /**
  * @file scripts/presentation/week-view.js
  * @description TKAM.PROJECTION - Viikkonäkymän esityskomponentti (Presentation Layer)
@@ -88,51 +90,11 @@ export function renderWeekView(viewData, targetContainer) {
     const gridEl = document.createElement('div');
     gridEl.className = 'tkam-week-grid';
 
-    // Alustetaan viikonpäivien muotoilija (UTC-pohjainen suomenkielinen viikonpäivä)
-    const weekdayFormatter = new Intl.DateTimeFormat('fi-FI', {
-        weekday: 'long',
-        timeZone: 'UTC'
-    });
-
-    // Renderöidään päiväpositiot kronologisessa järjestyksessä
-    viewData.days.forEach((dayItem, index) => {
-        const dayCard = document.createElement('article');
-        dayCard.className = `tkam-day-position tkam-day-${index + 1}`;
-
-        const dayHeader = document.createElement('header');
-        dayHeader.className = 'tkam-day-card-header';
-
-        // Viikonpäivän nimi suomeksi (UTC)
-        const nameEl = document.createElement('span');
-        nameEl.className = 'tkam-day-name';
-        nameEl.textContent = capitalizeFirstLetter(weekdayFormatter.format(dayItem.dateObject));
-        dayHeader.appendChild(nameEl);
-
-        // Päivämäärä muodossa DD.MM.YYYY UTC-komponenteista
-        const dateEl = document.createElement('span');
-        dateEl.className = 'tkam-day-date';
-        dateEl.textContent = formatLocalDate(dayItem.dateObject);
-        dayHeader.appendChild(dateEl);
-
-        dayCard.appendChild(dayHeader);
-
-        const contentArea = document.createElement('div');
-        contentArea.className = 'tkam-day-content';
-        for (const event of dayItem.mercuryEvents || []) {
-            const eventEl = document.createElement('p');
-            eventEl.className = 'tkam-mercury-event';
-            eventEl.textContent = event.name;
-            if (event.timestamp) eventEl.title = event.timestamp;
-            contentArea.appendChild(eventEl);
-        }
-        dayCard.appendChild(contentArea);
-
-        gridEl.appendChild(dayCard);
-    });
+    viewData.days.forEach((dayItem, index) => renderDayView(dayItem, index, gridEl));
 
     // Renderöidään SIGNAL-positio
     const signalCard = document.createElement('article');
-    signalCard.className = 'tkam-signal-position';
+    signalCard.className = `tkam-signal-position${viewData.signal.hasEvent ? ' signal-has-event' : ''}`;
 
     const signalHeader = document.createElement('header');
     signalHeader.className = 'tkam-signal-card-header';

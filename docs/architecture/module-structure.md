@@ -319,4 +319,10 @@ mercury-ephemeris.js fetches and validates the Miriade response. It retains resp
 
 ## Moon data path (implemented)
 
-moon-data-test.js fetches and validates the Moon Miriade response. It retains each source row and normalizes longitude and the returned phase angle. moon-phase-model.js derives illuminated fraction from the phase angle and infers waxing or waning from adjacent samples. moon-phase-view.js plots the six-hour samples across the dataset and displays the selected sample's phase label, angle, and illumination. This debug view does not interpolate exact phase event times.
+moon-data-test.js fetches and validates the Moon Miriade response. It retains each source row and normalizes longitude and the returned phase angle. moon-phase-model.js derives illuminated fraction from the phase angle and infers waxing or waning from adjacent samples. moon-calendar-projection.js selects the source record nearest 12:00 UTC for each calendar date; day-view.js renders its derived phase and illumination in that date cell. moon-phase-view.js plots the six-hour samples inside the collapsed calendar diagnostics. Neither view interpolates exact phase event times.
+
+## Calendar shell and secondary pages (implemented)
+
+The calendar is the default route. A single seal button opens a native dialog linking to the Therapy and Crafts Portfolio drafts; hash routes, return links, and browser history provide movement in both directions. Miriade status and Moon debug content remain in a collapsed diagnostics section below the calendar. Therapy service descriptions use native disclosure panels; the portfolio filters its CSS-crafted gallery by material. Original SVG illustrations live under `web-app/assets/`.
+
+Mercury weekly projection data remains available for each week. SIGNAL foregrounds a longitude chart only when the derived phase model finds an overlapping retrograde/shadow interval or station point; ordinary weeks show a quiet placeholder.

@@ -2,62 +2,174 @@
 <html lang="fi">
 
 <head>
-    <!--
-        TKAM.PROJECTION
-        Application Entry Point (HTML)
-
-        Purpose:
-        Establish the main application page and layout shell.
-
-        Responsibilities:
-        - Define document metadata and Finnish language setting.
-        - Load application stylesheets including calendar/week-view styles.
-        - Establish semantic HTML structure for the application shell.
-
-        Architecture:
-        - This file contains presentation structure only.
-        - Application logic is initialized via scripts/main.js.
-        - Visual styling is handled by the styles directory.
-    -->
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <meta name="theme-color" content="#111318">
-    <meta name="description" content="TKAM.PROJECTION — Time, Data, Relations and Projections.">
-
-    <title>TKAM.PROJECTION</title>
-
+    <meta name="theme-color" content="#f4f1de">
+    <meta name="description" content="Aikaan sidottu kalenteri, jossa taivaan ilmiöt ja ihmisen omat signaalit asettuvat samaan näkymään.">
+    <title>TKAM.PROJECTION — Kalenteri</title>
     <link rel="stylesheet" href="styles/variables.css">
     <link rel="stylesheet" href="styles/reset.css">
     <link rel="stylesheet" href="styles/layout.css">
     <link rel="stylesheet" href="styles/calendar.css">
+    <link rel="stylesheet" href="styles/signal.css">
     <link rel="stylesheet" href="styles/moon-phase.css">
+    <link rel="stylesheet" href="styles/site-pages.css">
+    <link rel="stylesheet" href="styles/responsive.css">
 </head>
 
 <body>
+    <button id="site-seal-toggle" class="site-seal" type="button" aria-label="Avaa Cthulhu terapian ja käsityöportfolion sivut" aria-haspopup="dialog" aria-controls="site-portal">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle class="seal-outer" cx="32" cy="32" r="29" />
+            <circle class="seal-inner" cx="32" cy="32" r="24" />
+            <path class="seal-mark" d="M32 13c-4 8-12 10-12 19 0 4 3 7 7 7 3 0 5-2 5-5 0 3 2 5 5 5 4 0 7-3 7-7 0-9-8-11-12-19ZM17 47c5-3 10-3 15 0 5-3 10-3 15 0M23 52h18" />
+            <circle class="seal-dot" cx="32" cy="32" r="2" />
+        </svg>
+        <span class="visually-hidden">Sinetti: avaa muut osat</span>
+    </button>
 
-    <!-- Main application container -->
+    <dialog id="site-portal" class="site-portal" aria-labelledby="portal-title">
+        <div class="portal-paper">
+            <button class="portal-close" type="button" aria-label="Sulje">×</button>
+            <p class="eyebrow">TKAM.PROJECTION · LISÄLEHDET</p>
+            <h2 id="portal-title">Mihin avataan ovi?</h2>
+            <p class="portal-intro">Kalenteri pysyy tämän projektin pääsisäänkäyntinä. Sen vierestä löytyvät kaksi muuta työpöytää.</p>
+            <div class="portal-links">
+                <a class="portal-link portal-link-therapy" href="#therapy">
+                    <span class="portal-link-kicker">01 · VASTAANOTTO</span>
+                    <strong>Cthulhu-terapia</strong>
+                    <span>Fiktiivinen palveluluonnos outoon maailmanaikaan.</span>
+                </a>
+                <a class="portal-link portal-link-crafts" href="#portfolio">
+                    <span class="portal-link-kicker">02 · TYÖHUONE</span>
+                    <strong>Käsityöportfolio</strong>
+                    <span>Pieni kokoelma merellisiä, käsin tehtyjä esineitä.</span>
+                </a>
+            </div>
+            <p class="portal-colophon">Käännä lehteä. Palaa kalenteriin sinetistä tai selaimen paluutoiminnolla.</p>
+        </div>
+    </dialog>
+
     <main class="application">
-
-        <!-- Application identity -->
         <header class="application-header">
-            <h1 class="application-title">
-                TKAM.PROJECTION
-            </h1>
-
-            <p class="application-domains">
-                TIME · DATA · RELATIONS · PROJECTIONS
-            </p>
+            <div class="application-heading">
+                <p class="application-kicker">AIKA · DATA · SUHTEET · PROJEKTIOT</p>
+                <h1 class="application-title"><a href="#calendar">TKAM.PROJECTION</a></h1>
+                <p class="application-description">Kalenteri taivaan, ajan ja havaintojen rinnakkaiseen lukemiseen.</p>
+            </div>
+            <div class="header-rule" aria-hidden="true"><span></span></div>
         </header>
 
-        <!-- Week view container for dynamic injection by presentation layer -->
-        <div id="week-view-container" class="tkam-projection-root"></div>
+        <section id="calendar-page" class="app-page calendar-page" data-app-page="calendar" aria-labelledby="calendar-heading">
+            <div class="calendar-intro">
+                <div>
+                    <p class="eyebrow">KENTTÄKALENTERI · 2026—27</p>
+                    <h2 id="calendar-heading">Kalenteri</h2>
+                </div>
+                <p class="calendar-intro-note">Päiväsoluissa Kuu. Viikon projektiossa Merkurius. SIGNAL nostaa esiin tapahtumaviikot.</p>
+            </div>
+            <div id="week-view-container" class="tkam-projection-root" aria-live="polite"></div>
 
+            <details id="calendar-debug" class="debug-diagnostics">
+                <summary><span class="debug-led" aria-hidden="true"></span> Miriade-debug · datan lähde ja tarkistus</summary>
+                <p class="debug-description">Lähdevastaukset ja debug-kuvaaja ovat kehitystyön apuvälineitä. Kalenterin solut näyttävät näistä johdetun päivä- ja viikkotiedon.</p>
+                <div id="miriade-test-status" class="debug-status debug-mercury" aria-live="polite"></div>
+                <div id="miriade-moon-test-status" class="debug-status debug-moon" aria-live="polite"></div>
+                <div id="moon-phase-debug-view"></div>
+            </details>
+        </section>
+
+        <section id="therapy-page" class="app-page feature-page therapy-page" data-app-page="therapy" aria-labelledby="therapy-heading" hidden>
+            <a class="return-bookmark" href="#calendar">← Takaisin kalenteriin</a>
+            <div class="feature-hero therapy-hero">
+                <div class="feature-copy">
+                    <p class="eyebrow">CTHULHU TERAPIA · VASTAANOTTO 01</p>
+                    <h2 id="therapy-heading">Kun meri vastaa, <em>kuuntele ensin.</em></h2>
+                    <p class="feature-lede">Kuvitteellinen vastaanotto ihmisille, jotka ovat muuttaneet työn perässä, keränneet näytteitä ja huomanneet arjen alkavan näyttää vieraalta.</p>
+                    <a class="primary-action" href="#therapy-services">Tutustu istuntoihin <span aria-hidden="true">↓</span></a>
+                    <p class="fiction-note">Fiktiivinen ja humoristinen palveluluonnos. Ei oikea terapia- tai terveyspalvelu.</p>
+                </div>
+                <figure class="feature-art therapy-art">
+                    <img src="assets/therapy-shore.svg" alt="Vanha kenttätutkija seisoo näytepulloineen rannalla; kaukana vedenpinnan yllä kohoaa vieras, musteinen siluetti." width="960" height="760">
+                    <figcaption>Rannikon kenttämuistiinpano · havainto 01</figcaption>
+                </figure>
+            </div>
+
+            <section id="therapy-services" class="service-section" aria-labelledby="services-heading">
+                <div class="section-heading">
+                    <p class="eyebrow">VASTAANOTON MENU</p>
+                    <h3 id="services-heading">Istunnot epävarmoille ajoille</h3>
+                    <p>Valitse kuvitteellinen istunto ja avaa sen kuvaus. Ei ajanvarausta, maksuja tai oikeita terveysväitteitä.</p>
+                </div>
+                <div class="service-list">
+                    <details class="service-card">
+                        <summary><span class="service-number">01</span><span><strong>Uusi työ, vanha rannikko</strong><small>Ensimmäinen keskustelu · 45 min</small></span><span class="service-open" aria-hidden="true">+</span></summary>
+                        <p>Muutto on tehty, näytteet on merkitty ja majatalon huoneessa on hiljaista. Istunnossa käydään läpi, mikä kuuluu uuteen arkeen ja mikä tuntuu tulleen mereltä mukaan.</p>
+                    </details>
+                    <details class="service-card">
+                        <summary><span class="service-number">02</span><span><strong>Kaupan ja kaatopaikan väli</strong><small>Arjen maadoitus · 30 min</small></span><span class="service-open" aria-hidden="true">+</span></summary>
+                        <p>Havaintolomake tavallisille asioille: ostoslista, näytepullo, kellonaika ja se, mitä ei vielä tarvitse selittää. Sopii tarinan henkilölle ennen kuin selitys löytyy.</p>
+                    </details>
+                    <details class="service-card">
+                        <summary><span class="service-number">03</span><span><strong>Kun horisontti muuttuu</strong><small>Unien ja havaintojen arkisto · 60 min</small></span><span class="service-open" aria-hidden="true">+</span></summary>
+                        <p>Unet, merenpinta ja kenttämuistiinpanot asetetaan aikajanalle. Näkymä ei ratkaise, mikä kokemus oli totta; se auttaa näkemään, mitä tapahtui ja missä järjestyksessä.</p>
+                    </details>
+                </div>
+            </section>
+            <footer class="feature-colophon"><span>CTHULHU TERAPIA</span><span>Arkinen havainto on myös havainto.</span></footer>
+        </section>
+
+        <section id="portfolio-page" class="app-page feature-page portfolio-page" data-app-page="portfolio" aria-labelledby="portfolio-heading" hidden>
+            <a class="return-bookmark" href="#calendar">← Takaisin kalenteriin</a>
+            <div class="feature-hero portfolio-hero">
+                <figure class="feature-art portfolio-art">
+                    <img src="assets/craft-worktable.svg" alt="Käsityöpöytä, jossa on merensininen tilkkutyö, savikuppi, kirjailtu kangasmerkki ja käsin painettu kortti." width="960" height="760">
+                    <figcaption>Työpöytä · valikoima 01—04</figcaption>
+                </figure>
+                <div class="feature-copy">
+                    <p class="eyebrow">KÄSITYÖPORTFOLIO · TYÖHUONE</p>
+                    <h2 id="portfolio-heading">Pieniä esineitä <em>suuren meren reunalta.</em></h2>
+                    <p class="feature-lede">Tekstiiliä, savea ja paperia. Jokainen työ on käsin tehty, hieman suolainen ja tarpeeksi omituinen omaksi itsekseen.</p>
+                    <a class="primary-action" href="#craft-gallery">Selaa töitä <span aria-hidden="true">↓</span></a>
+                </div>
+            </div>
+
+            <section id="craft-gallery" class="craft-gallery" aria-labelledby="gallery-heading">
+                <div class="section-heading">
+                    <p class="eyebrow">KOKOELMA · 04 TYÖTÄ</p>
+                    <h3 id="gallery-heading">Työpöydältä</h3>
+                    <p>Valitse materiaali rajataksesi näkymää.</p>
+                </div>
+                <div class="gallery-filters" role="group" aria-label="Suodata töitä materiaalin mukaan">
+                    <button class="filter-button is-active" type="button" data-craft-filter="all" aria-pressed="true">Kaikki</button>
+                    <button class="filter-button" type="button" data-craft-filter="textile" aria-pressed="false">Tekstiili</button>
+                    <button class="filter-button" type="button" data-craft-filter="clay" aria-pressed="false">Savi</button>
+                    <button class="filter-button" type="button" data-craft-filter="paper" aria-pressed="false">Paperi</button>
+                </div>
+                <div class="craft-grid">
+                    <article class="craft-card" data-craft-category="textile">
+                        <div class="craft-art craft-art-quilt" aria-hidden="true"><span class="quilt-moon"></span><span class="quilt-wave quilt-wave-one"></span><span class="quilt-wave quilt-wave-two"></span><span class="quilt-stitch"></span></div>
+                        <p class="craft-meta">TEKSTIILI · 01</p><h4>Vuorovesipeitto</h4><p>Puuvillatilkuista koottu yötaivaan ja rannan kartta.</p>
+                    </article>
+                    <article class="craft-card" data-craft-category="clay">
+                        <div class="craft-art craft-art-cup" aria-hidden="true"><span class="ceramic-cup"><i></i></span><span class="ceramic-shadow"></span><span class="ceramic-moon"></span></div>
+                        <p class="craft-meta">SAVI · 02</p><h4>Rantakuppi</h4><p>Lasitettu kivitavaramuki, jonka pinta vaihtaa sävyä valossa.</p>
+                    </article>
+                    <article class="craft-card" data-craft-category="textile">
+                        <div class="craft-art craft-art-patch" aria-hidden="true"><span class="patch-badge"><i>∿</i><b>FIELD<br>NOTE</b></span><span class="patch-thread"></span></div>
+                        <p class="craft-meta">KIRJONTA · 03</p><h4>Näyte 7B</h4><p>Kirjailtu kangasmerkki kenttätakin sisäpuolelle.</p>
+                    </article>
+                    <article class="craft-card" data-craft-category="paper">
+                        <div class="craft-art craft-art-print" aria-hidden="true"><span class="print-frame"><i></i><b></b><em></em><small></small></span></div>
+                        <p class="craft-meta">PAINANTA · 04</p><h4>Horisontti, kahdesti</h4><p>Kaksivärinen käsin painettu kortti, pieni erä.</p>
+                    </article>
+                </div>
+                <p class="gallery-empty" hidden>Ei töitä tässä materiaalissa.</p>
+            </section>
+            <footer class="feature-colophon"><span>KÄSITYÖPORTFOLIO</span><span>Kaikki pinnat ovat käsin tehtyjä.</span></footer>
+        </section>
     </main>
 
-    <!-- Application entry point script module -->
     <script type="module" src="scripts/main.js"></script>
-
 </body>
 </html>

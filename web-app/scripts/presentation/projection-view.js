@@ -5,27 +5,27 @@ export function renderProjectionView(projectionData, targetContainer) {
     const wrapper = document.createElement('div');
     wrapper.className = 'tkam-projection-inner-wrapper';
     const title = document.createElement('h4');
-    title.textContent = 'WEEKLY PROJECTION';
+    title.textContent = 'VIIKON PROJEKTIO';
     wrapper.appendChild(title);
     const data = projectionData.summaryData;
     if (!data) {
         const notice = document.createElement('p');
-        notice.textContent = 'Mercury ephemeris data is loading.';
+        notice.textContent = 'Merkuriuksen ephemeriditietoa ladataan.';
         wrapper.appendChild(notice);
     } else {
         const phase = document.createElement('p');
-        phase.textContent = 'Phase: ' + data.phase.initialPhase.phaseType + ' → ' + data.phase.finalPhase.phaseType + (data.phase.hasIncompleteCoverage ? ' · incomplete coverage' : '');
+        phase.textContent = 'Merkuriuksen vaihe: ' + phaseName(data.phase.initialPhase.phaseType) + ' → ' + phaseName(data.phase.finalPhase.phaseType) + (data.phase.hasIncompleteCoverage ? ' · kattavuus osittainen' : '');
         wrapper.appendChild(phase);
         const count = document.createElement('p');
-        count.textContent = data.sampleCount + ' samples · ' + data.source;
+        count.textContent = data.sampleCount + ' näytettä · ' + data.source;
         wrapper.appendChild(count);
         const details = document.createElement('details');
         const summary = document.createElement('summary');
-        summary.textContent = 'All weekly Miriade metrics';
+        summary.textContent = 'Kaikki viikon Miriade-mittarit';
         details.appendChild(summary);
         const table = document.createElement('table');
         const head = document.createElement('tr');
-        for (const label of ['Metric', 'First', 'Last', 'Change', 'Min', 'Max', 'Mean']) {
+        for (const label of ['Mittari', 'Alku', 'Loppu', 'Muutos', 'Min', 'Max', 'Keskiarvo']) {
             const th = document.createElement('th'); th.textContent = label; head.appendChild(th);
         }
         table.appendChild(head);
@@ -41,3 +41,4 @@ export function renderProjectionView(projectionData, targetContainer) {
     targetContainer.replaceChildren(wrapper);
 }
 function fmt(value, unit) { return Number.isFinite(value) ? value.toFixed(4) + ' ' + unit : '—'; }
+function phaseName(value) { return ({ DIRECT: 'Etenevä', RETROGRADE: 'Perääntyvä', STATION_DIRECT: 'Station · etenevä', STATION_RETROGRADE: 'Station · perääntyvä', UNKNOWN: 'Tuntematon' })[value] || value; }

@@ -1,0 +1,21 @@
+.tkam-signal-inner-wrapper { display: grid; gap: .45rem; }
+.tkam-signal-inner-wrapper h4 { margin: 0; color: var(--pine); font: 700 .74rem/1.2 var(--font-display); }
+.signal-quiet-note { margin: 0; color: var(--ink-soft); font: italic .68rem/1.4 var(--font-display); }
+.signal-event-label { margin: 0; color: var(--terracotta); font-size: .64rem; font-weight: 700; }
+.signal-chart-grid { fill: none; stroke: rgba(27, 111, 115, .2); stroke-width: 1; }
+.signal-chart-line { fill: none; stroke: var(--pine); stroke-width: 2.4; vector-effect: non-scaling-stroke; }
+.signal-has-event .signal-chart-line { stroke: var(--terracotta); }
+.tkam-signal-inner-wrapper svg { display: block; width: 100%; height: auto; }
+.signal-event-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .5rem; margin: 0; color: var(--ink); font-size: .73rem; font-weight: 700; }
+.signal-event-heading .signal-event-type { color: var(--terracotta); text-transform: uppercase; letter-spacing: .06em; }
+.signal-event-time { margin: 0; color: var(--ink-soft); font-size: .62rem; font-variant-numeric: tabular-nums; }
+.signal-phase-window { margin: 0; color: var(--ink-soft); font-size: .61rem; }
+.signal-longitude-chart { display: block; width: 100%; height: auto; overflow: visible; }
+.signal-longitude-chart .signal-gridline { stroke: rgba(27, 111, 115, .2); stroke-width: 1; }
+.signal-longitude-chart .signal-track { fill: none; stroke: var(--pine); stroke-width: 2.4; vector-effect: non-scaling-stroke; }
+.signal-longitude-chart .signal-event-marker { fill: var(--terracotta); stroke: var(--paper-light); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.signal-chart-caption { display: flex; justify-content: space-between; gap: .4rem; margin: -.25rem 0 0; color: var(--ink-soft); font-size: .55rem; font-variant-numeric: tabular-nums; }
+.signal-event-list { display: grid; gap: .28rem; margin: 0; padding: 0; list-style: none; }
+.signal-event-list li { display: grid; gap: .12rem; padding-left: .4rem; border-left: 2px solid var(--terracotta); }
+.signal-event-list strong { color: var(--pine); font-size: .66rem; }
+.signal-event-list time { color: var(--ink-soft); font-size: .57rem; font-variant-numeric: tabular-nums; }

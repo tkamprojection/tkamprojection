@@ -1,0 +1,23 @@
+:root {
+    color-scheme: light;
+    --pine: #1B6F73;
+    --terracotta: #E07A5F;
+    --apricot: #F2CC8F;
+    --beige: #F4F1DE;
+    --ink: #163f42;
+    --ink-soft: #486462;
+    --paper-light: #fbf8eb;
+    --paper-line: rgba(27, 111, 115, .24);
+    --sea-deep: #123f43;
+    --shadow-ink: rgba(20, 54, 53, .14);
+    --font-display: Georgia, "Times New Roman", serif;
+    --font-body: "Trebuchet MS", Arial, sans-serif;
+    --space-1: .35rem;
+    --space-2: .65rem;
+    --space-3: 1rem;
+    --space-4: 1.5rem;
+    --space-5: 2rem;
+    --space-6: 3rem;
+    --radius-paper: 4px;
+    --page-width: 1440px;
+}

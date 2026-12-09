@@ -1,0 +1,18 @@
+/* Shared small-screen and reduced-motion behavior across the calendar and drafts. */
+@media (max-width: 760px) {
+    .tkam-weekly-projection-section { overflow-x: auto; }
+    .tkam-projection-inner-wrapper table { min-width: 620px; }
+    .feature-art img { max-height: 62vh; }
+}
+
+@media (max-width: 420px) {
+    .application { width: calc(100% - 24px); }
+    .tkam-day-position, .tkam-signal-position { overflow-wrap: anywhere; }
+    .calendar-intro-note { max-width: 34ch; }
+    .gallery-filters { gap: .35rem; }
+    .filter-button { padding: .42rem .58rem; font-size: .7rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

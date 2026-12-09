@@ -1,172 +1,59 @@
-/**
- * @file styles/calendar.css
- * @description TKAM.PROJECTION - Viikkonäkymän tyylitiedote (CSS)
- * 
- * ============================================================================
- * DA-002 DOKUMENTOINTI
- * ============================================================================
- * 
- * 1. Tiedoston tarkoitus
- * Tämä tyylitiedosto määrittää visuaalisen esityksen TKAM.PROJECTION-sovelluksen
- * ensimmäiselle viikkonäkymälle (7 päivää + SIGNAL-positio).
- * 
- * 2. Asetteluratkaisut (Layout)
- * - Perustuu natiiviin CSS Grid -asetteluun (`display: grid`).
- * - Leveillä näytöillä käytetään neljää saraketta (`repeat(4, 1fr)`), jolloin
- *   viikon päivät (ma–to) asettuvat ensimmäiselle riville ja päivät (pe–su) sekä
- *   SIGNAL asettuvat toiselle riville luontevasti DOM-järjestyksen mukaisesti.
- * - Kapeammilla näytöillä ruudukko mukautuu automaattisesti kahteen sarakkeeseen
- *   (`repeat(2, 1fr)`), säilyttäen täydellisen kronologisen järjestyksen.
- * 
- * 3. Visuaalinen suunnittelu & typografia
- * - Suunnittelu on tarkoituksellisen rauhallinen, selkeä ja hillitty pitkäaikaiseen
- *   käyttöön sopivaksi.
- * - Päiväpositiot on muotoiltu kevyillä reunuksilla ja vaalealla taustalla ilman
- *   raskaita varjoja tai efektejä.
- * - SIGNAL-positio erottuu visuaalisesti hienovaraisella erottuvalla reunuksella
- *   ja taustansävyllä, ilman että se hallitsee näkymää tai näyttää kahdeksannelta päivältä.
- * - Sisältöalueille on määritetty riittävä vähimmäiskorkeus tulevaa dataa varten.
- * 
- * 4. Responsiivinen toiminta
- * - Käyttää suhteellisia yksiköitä (`rem`, `fr`, `%`) ja media-kyselyjä (`max-width`),
- *   mikä estää vaakasuuntaisen vierityksen syntymisen ja varmistaa sujuvan sopeutumisen
- *   erilaisiin näyttöleveyksiin.
- */
+.tkam-projection-root { width: 100%; padding: 1.1rem 0 0; color: var(--ink); }
+.tkam-multi-week-calendar { display: grid; gap: 2rem; }
+.tkam-calendar-week-section { position: relative; padding: 1rem; border: 1px solid var(--pine); background: rgba(251, 248, 235, .82); box-shadow: 5px 5px 0 rgba(27, 111, 115, .09); }
+.tkam-week-view { width: 100%; margin: 0 auto; }
+.tkam-week-header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: .85rem; padding: 0 .1rem .7rem; border-bottom: 1px solid var(--paper-line); }
+.tkam-week-title { margin: 0; color: var(--pine); font: 700 1.26rem/1.15 var(--font-display); letter-spacing: .01em; }
+.tkam-week-header::after { color: var(--terracotta); content: "ALMANAC"; font-size: .58rem; font-weight: 700; letter-spacing: .16em; }
 
-/* Juurielementin ja näkymän perusrakenteet */
-.tkam-projection-root {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 1.5rem;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    color: #222222;
-    background-color: #fbfbfb;
-}
+.tkam-week-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
+.tkam-day-position, .tkam-signal-position { position: relative; display: flex; min-width: 0; min-height: 184px; flex-direction: column; padding: .8rem; border: 1px solid var(--paper-line); background: var(--paper-light); }
+.tkam-day-position::before, .tkam-signal-position::before { position: absolute; top: -1px; right: -1px; left: -1px; height: 3px; background: var(--pine); content: ""; }
+.tkam-day-position:nth-child(7n + 6)::before, .tkam-day-position:nth-child(7n + 7)::before { background: var(--terracotta); }
+.tkam-day-card-header { display: flex; align-items: baseline; justify-content: space-between; gap: .35rem; padding-bottom: .55rem; border-bottom: 1px solid var(--paper-line); }
+.tkam-day-name { overflow: hidden; color: var(--pine); font-size: .72rem; font-weight: 700; text-overflow: ellipsis; text-transform: uppercase; }
+.tkam-day-date { flex: 0 0 auto; color: var(--ink-soft); font: .78rem var(--font-display); font-variant-numeric: tabular-nums; }
+.tkam-day-content { display: flex; flex: 1; flex-direction: column; gap: .55rem; min-height: 112px; padding-top: .65rem; }
+.moon-day-data { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: .05rem .45rem; padding: .48rem; border: 1px solid rgba(27, 111, 115, .18); background: rgba(242, 204, 143, .18); }
+.moon-day-glyph { grid-row: span 2; color: var(--pine); font-size: 1.55rem; line-height: 1; text-align: center; }
+.moon-day-label { overflow: hidden; color: var(--pine); font: 700 .76rem/1.2 var(--font-display); text-overflow: ellipsis; }
+.moon-day-illumination { color: var(--ink-soft); font-size: .65rem; font-variant-numeric: tabular-nums; }
+.moon-day-source { margin-top: .12rem; color: var(--ink-soft); font-size: .56rem; }
+.moon-day-empty { color: var(--ink-soft); font-size: .68rem; font-style: italic; }
+.tkam-mercury-event { margin: 0; padding: .35rem .45rem; border-left: 3px solid var(--terracotta); background: rgba(224, 122, 95, .12); color: var(--ink); font-size: .67rem; line-height: 1.35; }
 
-.tkam-week-view {
-    max-width: 1400px;
-    margin: 0 auto;
-}
+.tkam-signal-position { grid-column: span 1; min-height: 184px; border-color: var(--pine); background: #e8dfc7; }
+.tkam-signal-position::before { background: var(--apricot); }
+.tkam-signal-position.signal-has-event { border-color: var(--terracotta); background: #f2e7d2; }
+.tkam-signal-position.signal-has-event::before { background: var(--terracotta); }
+.tkam-signal-card-header { display: flex; align-items: center; justify-content: space-between; min-height: 24px; padding-bottom: .5rem; border-bottom: 1px solid rgba(27, 111, 115, .24); }
+.tkam-signal-label { color: var(--pine); font-size: .66rem; font-weight: 800; letter-spacing: .17em; }
+.signal-event-count { color: var(--terracotta); font-size: .6rem; font-weight: 700; }
+.tkam-signal-content { flex: 1; min-height: 100px; padding-top: .55rem; }
 
-/* Viikon otsakealue */
-.tkam-week-header {
-    margin-bottom: 1.5rem;
-}
+.tkam-weekly-projection-section { margin-top: .65rem; padding: .85rem; border-top: 2px solid var(--pine); background: #f0ead8; }
+.tkam-weekly-projection-section .tkam-projection-inner-wrapper { padding: 0; overflow-x: auto; }
+.tkam-projection-inner-wrapper h4 { margin: 0 0 .55rem; color: var(--pine); font: 700 .78rem var(--font-body); letter-spacing: .12em; }
+.tkam-projection-inner-wrapper > p { display: inline-block; margin: 0 .8rem .45rem 0; color: var(--ink); font-size: .78rem; }
+.tkam-projection-inner-wrapper .weekly-phase { color: var(--pine); font-weight: 700; }
+.tkam-projection-inner-wrapper details { margin-top: .3rem; }
+.tkam-projection-inner-wrapper summary { color: var(--pine); font-size: .7rem; font-weight: 700; cursor: pointer; }
+.tkam-projection-inner-wrapper table { width: 100%; margin-top: .55rem; border-collapse: collapse; font-size: .65rem; font-variant-numeric: tabular-nums; }
+.tkam-projection-inner-wrapper th, .tkam-projection-inner-wrapper td { padding: .4rem .5rem; border-bottom: 1px solid var(--paper-line); text-align: right; white-space: nowrap; }
+.tkam-projection-inner-wrapper th:first-child, .tkam-projection-inner-wrapper td:first-child { text-align: left; }
+.tkam-projection-inner-wrapper th { color: var(--pine); font-size: .6rem; letter-spacing: .04em; }
 
-.tkam-week-title {
-    font-size: 1.25rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: #333333;
-    margin: 0;
+@media (max-width: 980px) { .tkam-week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+    .tkam-calendar-week-section { padding: .7rem; }
+    .tkam-week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .48rem; }
+    .tkam-day-position, .tkam-signal-position { min-height: 150px; padding: .58rem; }
+    .tkam-day-name { font-size: .63rem; }
+    .tkam-day-date { font-size: .7rem; }
+    .moon-day-data { grid-template-columns: 25px minmax(0, 1fr); padding: .35rem; }
+    .moon-day-glyph { font-size: 1.25rem; }
+    .moon-day-label { font-size: .68rem; }
+    .moon-day-illumination { font-size: .59rem; }
+    .tkam-weekly-projection-section { padding: .65rem; }
+    .tkam-projection-inner-wrapper table { font-size: .58rem; }
 }
-
-/* Ruudukkoasettelu: oletuksena 4 saraketta */
-.tkam-week-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.25rem;
-    box-sizing: border-box;
-}
-
-/* Päiväposition yleiset tyylit */
-.tkam-day-position {
-    background-color: #ffffff;
-    border: 1px solid #e1e4e8;
-    border-radius: 6px;
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    min-height: 180px;
-}
-
-/* Päivän otsakealue (nimi + päivämäärä) */
-.tkam-day-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    border-bottom: 1px solid #eaecef;
-    padding-bottom: 0.75rem;
-    margin-bottom: 0.75rem;
-}
-
-.tkam-day-name {
-    font-size: 1rem;
-    font-weight: 600;
-    color: #24292e;
-}
-
-.tkam-day-date {
-    font-size: 0.875rem;
-    color: #586069;
-    font-variant-numeric: tabular-nums;
-}
-
-/* Päivän sisältöalue (tyhjää tilaa varten) */
-.tkam-day-content {
-    flex-grow: 1;
-    background-color: #fafbfc;
-    border: 1px dashed #e1e4e8;
-    border-radius: 4px;
-    min-height: 100px;
-}
-
-/* SIGNAL-position tyylit (erottuu hienovaraisesti mutta ei ole päivä) */
-.tkam-signal-position {
-    background-color: #f4f6f8;
-    border: 1px dashed #c0cbd4;
-    border-radius: 6px;
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    min-height: 180px;
-}
-
-.tkam-signal-card-header {
-    border-bottom: 1px solid #d1d5db;
-    padding-bottom: 0.75rem;
-    margin-bottom: 0.75rem;
-}
-
-.tkam-signal-label {
-    font-size: 0.875rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: #4a5568;
-}
-
-.tkam-signal-content {
-    flex-grow: 1;
-    background-color: #ffffff;
-    border: 1px dashed #d1d5db;
-    border-radius: 4px;
-    min-height: 100px;
-}
-
-/* Responsiivisuus: kapeammilla näytöillä siirrytään kahteen sarakkeeseen */
-@media (max-width: 900px) {
-    .tkam-week-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 1rem;
-    }
-}
-
-@media (max-width: 600px) {
-    .tkam-projection-root {
-        padding: 0.75rem;
-    }
-    
-    .tkam-week-grid {
-        grid-template-columns: 1fr;
-        gap: 0.75rem;
-    }
-}
-.tkam-day-content { background: #fff; border-style: solid; padding: .5rem; }
-.tkam-mercury-event { margin: .25rem 0; font-size: .8rem; }
-.tkam-signal-inner-wrapper svg { display: block; width: 100%; height: auto; background: #fff; }
-.tkam-projection-inner-wrapper { padding: .75rem; background: #fff; overflow-x: auto; }
-.tkam-projection-inner-wrapper table { border-collapse: collapse; width: 100%; font-size: .8rem; }
-.tkam-projection-inner-wrapper th, .tkam-projection-inner-wrapper td { text-align: left; padding: .35rem; border-bottom: 1px solid #e1e4e8; }

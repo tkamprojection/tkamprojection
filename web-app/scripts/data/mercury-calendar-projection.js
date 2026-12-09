@@ -2,12 +2,12 @@
 import { getMercuryWeekSummary } from './mercury-phase-model.js';
 
 const METRICS = [
-    ['longitude', 'Longitude', '°'], ['latitude', 'Latitude', '°'], ['distanceAu', 'Distance', 'AU'],
-    ['apparentMagnitude', 'Apparent magnitude', 'mag'], ['phaseAngleDegrees', 'Phase angle', '°'],
-    ['solarElongationDegrees', 'Solar elongation', '°'],
-    ['longitudeMotionArcsecPerMinute', 'Longitude motion', 'arcsec/min'],
-    ['latitudeMotionArcsecPerMinute', 'Latitude motion', 'arcsec/min'],
-    ['radialVelocityKmPerSecond', 'Radial velocity', 'km/s']
+    ['longitude', 'Pituusaste', '°'], ['latitude', 'Leveysaste', '°'], ['distanceAu', 'Etäisyys', 'AU'],
+    ['apparentMagnitude', 'Näennäinen kirkkaus', 'mag'], ['phaseAngleDegrees', 'Vaihekulma', '°'],
+    ['solarElongationDegrees', 'Aurinkoetäisyys', '°'],
+    ['longitudeMotionArcsecPerMinute', 'Pituusastenopeus', 'arcsec/min'],
+    ['latitudeMotionArcsecPerMinute', 'Leveysastenopeus', 'arcsec/min'],
+    ['radialVelocityKmPerSecond', 'Säteisnopeus', 'km/s']
 ];
 
 export function buildMercuryCalendarData(weeks, phaseData, records) {
@@ -27,6 +27,12 @@ export function buildMercuryCalendarData(weeks, phaseData, records) {
         const summary = getMercuryWeekSummary(phaseData, start, end);
         const startMs = Date.parse(start), endMs = Date.parse(end);
         const weekRecords = records.filter((row) => Date.parse(row.timestamp) >= startMs && Date.parse(row.timestamp) < endMs);
+        const eventPhases = phaseData.phases.filter((phase) => ['RETROGRADE', 'PRE_SHADOW', 'POST_SHADOW', 'INCOMPLETE'].includes(phase.type) && Date.parse(phase.startTime) < endMs && Date.parse(phase.endTime) >= startMs);
+        const stationPoints = phaseData.stationPoints.filter((point) => Date.parse(point.timestamp) >= startMs && Date.parse(point.timestamp) < endMs);
+        week.signal.mercuryPhases = eventPhases;
+        week.signal.stationPoints = stationPoints;
+        week.signal.hasEvent = eventPhases.length > 0 || stationPoints.length > 0;
+        week.signal.eventRecords = weekRecords;
         week.weeklyProjection.summaryData = {
             source: 'IMCCE Miriade', phase: summary,
             metrics: METRICS.map(([key, label, unit]) => {

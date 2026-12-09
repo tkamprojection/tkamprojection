@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 760" role="img" aria-labelledby="title desc">
+  <title id="title">Käsityöpöytä meren äärellä</title>
+  <desc id="desc">Lämminsävyisellä työpöydällä on ommeltu merikarttapeitto, kirjailtu kangasmerkki, pieni savikuppi ja painettu kortti.</desc>
+  <defs>
+    <pattern id="linen-weave" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 2h10M2 0v10" stroke="#1b6f73" stroke-opacity=".12" stroke-width="1"/>
+    </pattern>
+    <pattern id="quilt-stitch" width="14" height="14" patternUnits="userSpaceOnUse">
+      <path d="M0 7h7M10 7h4" stroke="#f4f1de" stroke-width="2" stroke-linecap="round"/>
+    </pattern>
+    <linearGradient id="table" x2="0" y2="1">
+      <stop stop-color="#e2bd87"/>
+      <stop offset="1" stop-color="#bd8657"/>
+    </linearGradient>
+    <filter id="soft-shadow" x="-.2" y="-.2" width="1.4" height="1.5">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+      <feOffset dy="9"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="960" height="760" fill="#f4f1de"/>
+  <rect x="22" y="22" width="916" height="716" rx="5" fill="none" stroke="#1b6f73" stroke-width="3"/>
+  <rect x="31" y="31" width="898" height="698" rx="3" fill="none" stroke="#e07a5f" stroke-width="1.5"/>
+  <text x="60" y="55" fill="#1b6f73" font-family="Georgia,serif" font-size="16" letter-spacing="3">TYÖHUONEEN INVENTAARIO</text>
+  <text x="900" y="55" text-anchor="end" fill="#e07a5f" font-family="Georgia,serif" font-size="15">KOKOELMA 01</text>
+  <rect x="58" y="78" width="844" height="600" rx="8" fill="url(#table)"/>
+  <path d="M58 163c201-20 305 31 464 9 137-19 242-12 380-2v508H58Z" fill="#c99665" opacity=".62"/>
+  <path d="M58 257c211-25 370 34 541 2 127-24 189-7 303 5M58 579c193-18 313 22 473 4 121-14 245-25 371-6" fill="none" stroke="#815e42" stroke-width="2" opacity=".22"/>
+  <path d="M82 112h796v536H82z" fill="url(#linen-weave)" opacity=".4"/>
+  <!-- folded patchwork textile -->
+  <g filter="url(#soft-shadow)" transform="rotate(-8 340 350)">
+    <rect x="113" y="177" width="424" height="315" rx="4" fill="#f4f1de" stroke="#1b6f73" stroke-width="4"/>
+    <path d="M121 185h199v145H121z" fill="#1b6f73"/>
+    <path d="M320 185h209v145H320z" fill="#e07a5f"/>
+    <path d="M121 330h157v154H121z" fill="#f2cc8f"/>
+    <path d="M278 330h251v154H278z" fill="#286a6e"/>
+    <circle cx="421" cy="249" r="48" fill="#f2cc8f"/>
+    <circle cx="438" cy="238" r="40" fill="#e07a5f"/>
+    <path d="M145 274c37-46 64 42 102-1m-99 31c36-35 69 22 103-15" fill="none" stroke="#f4f1de" stroke-width="4" stroke-linecap="round"/>
+    <path d="M302 366c29-37 51 39 80 1s49 36 83-4m-164 51c36-28 56 24 83-1s57 31 89-5" fill="none" stroke="#f2cc8f" stroke-width="4"/>
+    <rect x="121" y="185" width="408" height="299" fill="url(#quilt-stitch)" opacity=".7"/>
+    <rect x="125" y="189" width="400" height="291" rx="2" fill="none" stroke="#f4f1de" stroke-width="2" stroke-dasharray="3 7"/>
+  </g>
+  <!-- embroidered sample tag -->
+  <g filter="url(#soft-shadow)" transform="rotate(7 664 226)">
+    <path d="M588 142h166l38 52-38 94H588l-26-73Z" fill="#f2cc8f" stroke="#1b6f73" stroke-width="4"/>
+    <path d="M598 153h145l30 41-31 76H599l-24-56Z" fill="none" stroke="#e07a5f" stroke-width="3" stroke-dasharray="4 6"/>
+    <path d="M643 176c13 24 27 31 44 0 17 31 32 23 43-1m-87 42h87m-75 21h62" fill="none" stroke="#1b6f73" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="588" cy="194" r="6" fill="#f4f1de" stroke="#1b6f73" stroke-width="3"/>
+    <text x="687" y="263" text-anchor="middle" fill="#1b6f73" font-family="Georgia,serif" font-size="13" letter-spacing="2">NÄYTE 7B</text>
+  </g>
+  <!-- small ceramic cup -->
+  <g filter="url(#soft-shadow)" transform="rotate(-5 684 463)">
+    <ellipse cx="690" cy="524" rx="80" ry="17" fill="#624a39" opacity=".3"/>
+    <path d="M625 393h116l-12 111c-4 32-87 32-92 0Z" fill="#1b6f73" stroke="#f4f1de" stroke-width="4"/>
+    <path d="M741 410c54-16 62 61 6 69" fill="none" stroke="#1b6f73" stroke-width="15"/>
+    <path d="M742 413c40-10 47 50 6 57" fill="none" stroke="#f4f1de" stroke-width="3"/>
+    <ellipse cx="683" cy="396" rx="58" ry="13" fill="#f2cc8f" stroke="#143e42" stroke-width="3"/>
+    <ellipse cx="683" cy="398" rx="43" ry="7" fill="#143e42"/>
+    <path d="M653 447c17 10 42 10 62 0" fill="none" stroke="#f2cc8f" stroke-width="3"/>
+  </g>
+  <!-- hand-printed card -->
+  <g filter="url(#soft-shadow)" transform="rotate(8 279 568)">
+    <rect x="135" y="514" width="290" height="116" rx="2" fill="#f4f1de" stroke="#1b6f73" stroke-width="3"/>
+    <path d="M153 530h254v80H153z" fill="#f2cc8f"/>
+    <path d="M153 580c42-30 78-27 116-6 46 25 83 21 138-9v35H153Z" fill="#1b6f73"/>
+    <path d="M153 589c43-18 79-14 117 2 43 18 85 10 137-11" fill="none" stroke="#f4f1de" stroke-width="3"/>
+    <circle cx="348" cy="550" r="16" fill="#e07a5f"/>
+    <text x="168" y="605" fill="#f4f1de" font-family="Georgia,serif" font-size="10" letter-spacing="1">TIDELINE · HAND PRINTED</text>
+  </g>
+  <path d="M74 695h812" stroke="#1b6f73" stroke-width="1" opacity=".55"/>
+  <text x="60" y="718" fill="#1b6f73" font-family="Georgia,serif" font-size="13" letter-spacing="2">KANGAS · SAVI · PAPERI</text>
+  <text x="900" y="718" text-anchor="end" fill="#e07a5f" font-family="Georgia,serif" font-size="13">KÄSIN TEHTY</text>
+</svg>

@@ -15,7 +15,7 @@ Tämä dokumentti kuvaa ensin tämänhetkistä toteutusta. Sen jälkeen se esitt
 
 `web-app/index.html` määrittelee suomenkielisen HTML-sivun, sovelluksen otsakkeen ja kalenterin juurisäiliön. Se lataa CSS-tyylit `web-app/styles/`-kansiosta ja käynnistää JavaScript-moduulin `web-app/scripts/main.js`.
 
-`main.js` muodostaa ensin kalenterin ilman tapahtumia. Mercury-datahaun valmistuttua vaihe- ja station-tiedot lisätään kalenteriin ja näkymä renderöidään uudelleen.
+`main.js` muodostaa ensin kalenterin, minkä jälkeen Merkuriuksen ja Kuun haut etenevät toisistaan riippumatta. Kummankin valmistuminen piirtää kalenterin uudelleen yhteisestä tilasta, joten toisen haun tulokset säilyvät.
 
 ### 2.2 Aika ja kalenteridata
 
@@ -27,11 +27,11 @@ Nykyinen käynnistys käyttää ajanjaksoa 29.11.2026–23.3.2027. Merkuriuksen 
 
 ### 2.3 Esityskerros
 
-`presentation/calendar-view.js` kokoaa viikot yhteen kalenterinäkymään. `week-view.js` muodostaa viikon otsakkeen ja päiväsolut. `signal-view.js` muodostaa SIGNAL-alueen ja `projection-view.js` WEEKLY PROJECTION -alueen.
+`presentation/calendar-view.js` kokoaa viikot kalenteriksi. `week-view.js` kokoaa viikkoruudukon ja `day-view.js` piirtää päiväsolun. `signal-view.js` nostaa Merkuriuksen vaihe- tai station-tapahtuman esiin vain sen sisältävällä viikolla; `projection-view.js` näyttää viikkokoosteen.
 
 Esityskerros tarkistaa syötteiden rakenteita ennen renderöintiä. Kalenteri rakennetaan ensin väliaikaiseen DOM-kääreeseen ja liitetään näkyvään säiliöön vasta, kun kaikkien viikkojen renderöinti onnistuu. Dynaamisen tekstin asettamiseen käytetään tekstisolmuja ja `textContent`-ominaisuutta.
 
-SIGNAL näyttää viikon pituusastenäytteet SVG-kaaviona. WEEKLY PROJECTION näyttää vaiheen ja avattavan yhteenvedon kaikista numeerisista Miriade-mittareista. Päiväkorteissa näytetään johdetut Merkurius-tapahtumat. presentation/day-view.js on tyhjä.
+SIGNAL näyttää tapahtumaviikoilla pituusastenäytteet SVG-kaaviona ja muilla viikoilla rauhallisen ilmoituksen. WEEKLY PROJECTION näyttää vaiheen ja avattavan yhteenvedon Miriade-mittareista. Päiväkorteissa näytetään Kuun edustava näyte sekä päiväkohtaiset Merkurius-tapahtumat.
 
 ### 2.4 Merkuriuksen ephemerididata ja vaiheanalyysi
 
@@ -45,13 +45,15 @@ main.js suorittaa latauksen ja analyysin käynnistyksen yhteydessä, näyttää 
 
 `data/moon-data-test.js` hakee Miriadesta Kuun kuuden tunnin välein näytteistetyn 1 460 tietueen aineiston samalle 29.11.2026–28.11.2027 kattavuudelle. Moduuli validoi metatiedot, tietuemäärän, aikaleimat, pituusasteet ja Miriaden 0–180 asteen vaihekulman. Pituusaste ja vaihekulma normalisoidaan numeroiksi, ja alkuperäiset rivit säilytetään JSON-vientiä varten.
 
-`data/moon-phase-model.js` muuntaa Miriaden vaihekulman valaistuksi osuudeksi kaavalla `(1 + cos(kulma)) / 2`; kasvava tai vähenevä suunta päätellään viereisten näytteiden muutoksesta. `presentation/moon-phase-view.js` näyttää koko datasetin valaistuskäyrän sekä valittavan kuuden tunnin näytteen vaihenimen, ajan, vaihekulman ja valaistun osuuden. `main.js` kytkee debug-näkymän Kuun Miriade-lataukseen ja tarjoaa JSON-latauspainikkeen. Tämä on datan tarkastelun apunäkymä; tarkkoja uudenkuun, neljännesvaiheiden tai täysikuun tapahtuma-aikoja ei interpoloida.
+`data/moon-phase-model.js` muuntaa Miriaden vaihekulman valaistuksi osuudeksi ja päättelee kasvavan/vähenevän suunnan viereisistä näytteistä. `data/moon-calendar-projection.js` valitsee päivälle lähimmän näytteen kello 12.00 UTC. `presentation/day-view.js` näyttää näytteen päiväsolussa. `presentation/moon-phase-view.js` näyttää koko datasetin käyrän ja valitsimen kalenterin suljetussa debug-paneelissa. Tarkkoja päävaiheiden tapahtuma-aikoja ei interpoloida.
+
+Kalenteri on oletusnäkymä. Yksi pyöreä sinetti avaa dialogin, josta siirrytään fiktiiviseen terapiapalveluluonnokseen tai käsityöportfolioon; molemmilta sivuilta palataan kalenteriin ja selaimen historia toimii. Debug-tiedot sijaitsevat kalenterin alapuolella suljetussa `<details>`-paneelissa.
 
 ### 2.6 Rajat ja keskeneräiset osat
 
 - Miriade-kyselyt tehdään suoraan selaimesta. Toiminta riippuu verkkoyhteydestä ja palvelimen selaimelle sallimasta CORS-yhteydestä.
 - Ephemerididatan välimuistit ovat vain muistissa; pysyvää tallennusta ei ole.
-- `core/state.js`, `data/schema.js`, kolme `signals/`-moduulia sekä `presentation/day-view.js` ovat tyhjiä.
+- `core/state.js`, `data/schema.js` ja kolme `signals/`-moduulia ovat tyhjiä.
 - Kalenterin aikarajat eivät tule käyttäjän asetuksista tai tietovarastosta.
 - Projektionäkymä näyttää tässä vaiheessa koosteita; raakadataa voi tarkastella JSON-viennissä.
 - Yleiskuvaus ja moduulirakenne dokumentoivat tavoiteltua arkkitehtuuria; niitä tulee lukea yhdessä lähdekoodin kanssa, sillä kaikki kuvatut vastuut eivät ole vielä toteutettuja.
@@ -95,8 +97,7 @@ Mahdollinen tarot-projektio voisi sallia valitun pakan tai tulkintajärjestelmä
 ### 4.3 Ehdotettu etenemisjärjestys
 
 1. Määrittele ephemeridiaineiston yleinen skeema ja lähde-/kyselymetatiedot.
-2. Lisää Kuun ephemeridiaineistolle vastaava projektio, säilyttäen lähdedata erillään tulkinnasta.
-3. Laajenna Kuun debug-mallia tarvittaessa tarkkojen päävaiheiden ajankohtien määritykseen ja dokumentoi interpolointimenetelmä.
+2. Laajenna Kuun debug-mallia tarvittaessa tarkkojen päävaiheiden ajankohtien määritykseen ja dokumentoi interpolointimenetelmä.
 4. Määrittele vasta sen jälkeen valittujen astrologisten perinteiden säännöt, aikavyöhykkeet, lähdeviitteet ja versiointi.
 5. Lisää tarot-kortit ja niiden vastaavuudet erillisenä sisältö- ja tulkintamallina.
 6. Säilytä aina ero laskettujen taivastietojen, perinteisten sääntöjen ja käyttäjän oman tulkinnan välillä.
