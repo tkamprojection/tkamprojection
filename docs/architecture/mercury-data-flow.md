@@ -2,7 +2,7 @@
 
 ## Source and retention
 
-The browser requests the six-hour Mercury ephemeris from IMCCE Miriade. scripts/data/mercury-ephemeris.js validates response identity, coverage, timestamps, cadence, and row fields. Each normalized record keeps legacy timestamp and longitude fields used by phase analysis, adds decimal latitude and numeric distance, apparent magnitude, phase angle, solar elongation, longitude and latitude motion, and radial velocity, and retains the original row in sourceRecord. The metadata object carries the Miriade sso, coosys, ephemeris, datacol, and unit objects plus a deep copy of other top-level response metadata.
+The browser requests the six-hour Mercury ephemeris from IMCCE Miriade. web-app/scripts/data/mercury-ephemeris.js validates response identity, coverage, timestamps, cadence, and row fields. Each normalized record keeps legacy timestamp and longitude fields used by phase analysis, adds decimal latitude and numeric distance, apparent magnitude, phase angle, solar elongation, longitude and latitude motion, and radial velocity, and retains the original row in sourceRecord. The metadata object carries the Miriade sso, coosys, ephemeris, datacol, and unit objects plus a deep copy of other top-level response metadata.
 
 The loader's getters return deep copies. saveEphemerisJsonToDevice() exports metadata and the complete normalized records, including original rows.
 

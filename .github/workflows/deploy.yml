@@ -3,11 +3,12 @@
 # GitHub Pages deployment workflow
 #
 # Purpose:
-# Publish the static application directly from the repository root.
+# Publish the static browser application from web-app/.
 #
 # Architecture:
 # - No build system is required.
-# - HTML, CSS, JavaScript and documentation remain in the repository.
+# - HTML, CSS and JavaScript remain in web-app/.
+# - Project documentation and the Python application are not published.
 # - GitHub Pages handles publication.
 #
 # Deployment is triggered by:
@@ -49,11 +50,11 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      # Package the repository root for publication.
+      # Package only the browser application for publication.
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: .
+          path: web-app/
 
       # Publish the application.
       - name: Deploy to GitHub Pages

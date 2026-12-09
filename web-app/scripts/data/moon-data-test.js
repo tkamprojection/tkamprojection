@@ -8,14 +8,14 @@
  * 
  * 1. Moduulin tarkoitus ja vastuut
  * - Tämä moduuli tarjoaa TKAM.PROJECTION-järjestelmän Levanah Tzevaot -kokonaisuudelle
- *   Kuun geosentrisen, näennäisen ekliptisen pituusasteen havaintoaineiston kiinteälle 
+ *   Kuun geosentrisen, näennäisen ekliptisen pituusasteen ja Miriaden vaihekulman aineiston kiinteälle 
  *   testijaksolle (2026-11-29T00:00:00.000 – 2027-11-28T18:00:00.000) hyödyntäen 
  *   IMCCE Miriade (ephemcc) -verkkopalvelua.
  * - Moduuli vastaa Miriade-kyselyn muodostamisesta, vastauksen JSON-rakenteen validoinnista, 
  *   DMS-merkkijonojen muuntamisesta desimaaliasteiksi, UTC-aikaleimojen turvallisesta tarkistuksesta, 
  *   6 tunnin näytteenottovälistä (tasan 1460 datapistettä) sekä sisäisestä välimuistista.
- * - Moduuli EI SISÄLLÄ DOM-manipulaatiota, käyttöliittymärenderöintiä, kuunvaiheiden 
- *   laskentaa, viljelysääntöjä eikä kalenteri- tai signaalilogiikkaa.
+ * - Moduuli EI SISÄLLÄ DOM-manipulaatiota, käyttöliittymärenderöintiä tai valaistun osuuden
+ *   laskentaa. Vaihekulma säilytetään lähteen arvona erillistä mallia varten.
  * 
  * 2. Koordinaatti- ja aikakonventiot
  * - Datalähde: IMCCE Miriade (ephemcc.php)
@@ -99,7 +99,9 @@ export function initializeMoonEphemerisData(dataset) {
         const normalizedTimestamp = record.Date.endsWith("Z") ? record.Date : record.Date + "Z";
         normalizedRecords.push({
             timestamp: normalizedTimestamp,
-            longitude: normalizedLon
+            longitude: normalizedLon,
+            phaseAngleDegrees: toFiniteNumber(record.Phase, 'Phase'),
+            sourceRecord: deepCopyObject(record)
         });
     }
 
@@ -307,6 +309,10 @@ function validateRecordObject(record) {
     if (typeof record.Longitude !== 'string') {
         throw new Error("LEVANAHTZEVAOT: Tietueen 'Longitude' puuttuu tai ei ole merkkijono.");
     }
+    const phaseAngle = toFiniteNumber(record.Phase, 'Phase');
+    if (phaseAngle < 0 || phaseAngle > 180) {
+        throw new Error(`LEVANAHTZEVAOT: Vaihekulman on oltava välillä 0–180 astetta: ${phaseAngle}`);
+    }
 }
 
 /**
@@ -438,10 +444,16 @@ function normalizeLongitude(degrees) {
  * @returns {Array<Object>} Kopio
  */
 function deepCopyRecords(records) {
-    return records.map(r => ({
-        timestamp: r.timestamp,
-        longitude: r.longitude
-    }));
+    return records.map(record => deepCopyObject(record));
+}
+
+/** Converts a Miriade numeric field to a finite number. */
+function toFiniteNumber(value, fieldName) {
+    const number = typeof value === 'number' ? value : Number(value);
+    if (!Number.isFinite(number)) {
+        throw new Error(`LEVANAHTZEVAOT: Miriade-kenttä '${fieldName}' ei ole äärellinen numero.`);
+    }
+    return number;
 }
 
 /**

@@ -44,6 +44,7 @@ Kehitystyön ohjeet ja standardit.
 - "GEMINI_COORDINATION_PROTOCOL.md" — ChatGPT:n ja Geminin välisen kehitysyhteistyön toimintamalli.
 - "coding-standards.md" — lähdekoodin kirjoittamisen ja rakenteen vaatimukset.
 - "documentation-standard.md" — koodin ja teknisen dokumentaation dokumentointivaatimukset.
+- "codex-shell-environment.md" — Codex-shellin ja VSCodiumin ympäristöhavainnot sekä avoimet kysymykset.
 
 4. Dokumentaation ylläpito
 

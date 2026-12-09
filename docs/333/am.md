@@ -13,7 +13,7 @@ Tämä dokumentti kuvaa ensin tämänhetkistä toteutusta. Sen jälkeen se esitt
 
 ### 2.1 Käynnistys ja sivun rakenne
 
-`index.html` määrittelee suomenkielisen HTML-sivun, sovelluksen otsakkeen ja kalenterin juurisäiliön. Se lataa CSS-tyylit `styles/`-kansiosta ja käynnistää JavaScript-moduulin `scripts/main.js`.
+`web-app/index.html` määrittelee suomenkielisen HTML-sivun, sovelluksen otsakkeen ja kalenterin juurisäiliön. Se lataa CSS-tyylit `web-app/styles/`-kansiosta ja käynnistää JavaScript-moduulin `web-app/scripts/main.js`.
 
 `main.js` muodostaa ensin kalenterin ilman tapahtumia. Mercury-datahaun valmistuttua vaihe- ja station-tiedot lisätään kalenteriin ja näkymä renderöidään uudelleen.
 
@@ -43,9 +43,9 @@ main.js suorittaa latauksen ja analyysin käynnistyksen yhteydessä, näyttää 
 
 ### 2.5 Kuun ephemerididata
 
-`data/moon-data-test.js` hakee Miriadesta Kuun kuuden tunnin välein näytteistetyn 1 460 tietueen aineiston samalle 29.11.2026–28.11.2027 kattavuudelle. Moduuli validoi metatiedot, tietuemäärän, aikaleimat ja pituusasteet, muuntaa koordinaatit desimaaliasteiksi sekä säilyttää aineiston muistissa. Se tarjoaa myös toiminnon validoidun aineiston lataamiseen JSON-tiedostona.
+`data/moon-data-test.js` hakee Miriadesta Kuun kuuden tunnin välein näytteistetyn 1 460 tietueen aineiston samalle 29.11.2026–28.11.2027 kattavuudelle. Moduuli validoi metatiedot, tietuemäärän, aikaleimat, pituusasteet ja Miriaden 0–180 asteen vaihekulman. Pituusaste ja vaihekulma normalisoidaan numeroiksi, ja alkuperäiset rivit säilytetään JSON-vientiä varten.
 
-`main.js` näyttää Kuun latauksen ja validoinnin tilan sekä tarjoaa JSON-latauspainikkeen. Koodissa ei tällä hetkellä ole Kuun vaihemallia, kuunvaiheiden laskentaa tai Kuun omaa kalenteri- tai kaavionäkymää.
+`data/moon-phase-model.js` muuntaa Miriaden vaihekulman valaistuksi osuudeksi kaavalla `(1 + cos(kulma)) / 2`; kasvava tai vähenevä suunta päätellään viereisten näytteiden muutoksesta. `presentation/moon-phase-view.js` näyttää koko datasetin valaistuskäyrän sekä valittavan kuuden tunnin näytteen vaihenimen, ajan, vaihekulman ja valaistun osuuden. `main.js` kytkee debug-näkymän Kuun Miriade-lataukseen ja tarjoaa JSON-latauspainikkeen. Tämä on datan tarkastelun apunäkymä; tarkkoja uudenkuun, neljännesvaiheiden tai täysikuun tapahtuma-aikoja ei interpoloida.
 
 ### 2.6 Rajat ja keskeneräiset osat
 
@@ -60,9 +60,9 @@ main.js suorittaa latauksen ja analyysin käynnistyksen yhteydessä, näyttää 
 
 Koodissa näkyy kolme käytännössä toteutettua vastuualuetta:
 
-1. **Ajallinen peruslogiikka:** päivämäärät ja ISO-viikot `scripts/core/`-kansiossa.
-2. **Data ja analyysi:** kalenterirakenne, ulkoisen ephemerididatan haku ja Merkuriuksen vaiheiden laskenta `scripts/data/`-kansiossa.
-3. **Esitys ja käynnistys:** DOM-näkymät `scripts/presentation/`-kansiossa ja niiden orkestrointi `scripts/main.js`-tiedostossa.
+1. **Ajallinen peruslogiikka:** päivämäärät ja ISO-viikot `web-app/scripts/core/`-kansiossa.
+2. **Data ja analyysi:** kalenterirakenne, ulkoisen ephemerididatan haku, Merkuriuksen vaiheiden laskenta ja Miriaden Kuun vaihekulmasta johdettu valaistusosuus `web-app/scripts/data/`-kansiossa.
+3. **Esitys ja käynnistys:** DOM-näkymät `web-app/scripts/presentation/`-kansiossa ja niiden orkestrointi `web-app/scripts/main.js`-tiedostossa.
 
 Tavoitedokumentaatio lisää näiden rinnalle CORE-, DATA-, SIGNALS- ja PRESENTATION-jaon sekä yleisen tietomallin. Signaalien malli, tila ja lukitus/seuranta eivät kuitenkaan vielä toteudu koodissa. Nykyiset Merkurius- ja Kuumoduulit ovat ephemerididatan kokeiluja, eivät vielä yleinen astronomisten tai astrologisten tietojen järjestelmä.
 
@@ -96,7 +96,7 @@ Mahdollinen tarot-projektio voisi sallia valitun pakan tai tulkintajärjestelmä
 
 1. Määrittele ephemeridiaineiston yleinen skeema ja lähde-/kyselymetatiedot.
 2. Lisää Kuun ephemeridiaineistolle vastaava projektio, säilyttäen lähdedata erillään tulkinnasta.
-3. Lisää Kuun vaiheiden laskenta omana, dokumentoituna mallinaan.
+3. Laajenna Kuun debug-mallia tarvittaessa tarkkojen päävaiheiden ajankohtien määritykseen ja dokumentoi interpolointimenetelmä.
 4. Määrittele vasta sen jälkeen valittujen astrologisten perinteiden säännöt, aikavyöhykkeet, lähdeviitteet ja versiointi.
 5. Lisää tarot-kortit ja niiden vastaavuudet erillisenä sisältö- ja tulkintamallina.
 6. Säilytä aina ero laskettujen taivastietojen, perinteisten sääntöjen ja käyttäjän oman tulkinnan välillä.

@@ -27,9 +27,9 @@ Esimerkiksi sama ajallinen tieto voi esiintyä viikkonäkymässä, päiväkohtai
 
 3. Hakemistorakenne
 
-Alustava moduulirakenne:
+Selainkäyttöliittymän moduulirakenne (`web-app/`):
 
-scripts/
+web-app/scripts/
 │
 ├── main.js
 │
@@ -43,7 +43,8 @@ scripts/
 │   ├── mercury-ephemeris.js
 │   ├── mercury-phase-model.js
 │   ├── mercury-calendar-projection.js
-│   └── moon-data-test.js
+│   ├── moon-data-test.js
+│   └── moon-phase-model.js
 │
 ├── signals/
 │   ├── signal-model.js
@@ -54,7 +55,8 @@ scripts/
     ├── week-view.js
     ├── day-view.js
     ├── signal-view.js
-    └── projection-view.js
+    ├── projection-view.js
+    └── moon-phase-view.js
 
 4. Moduulien vastuut
 
@@ -219,6 +221,14 @@ Vastuut:
 - ajallisten suhteiden ja tietoverkkojen visualisointi;
 - vaihtoehtoisten esitystapojen mahdollistaminen.
 
+moon-phase-view.js
+
+Vastuut:
+
+- Miriade-aineistosta johdetun Kuun valaistuskäyrän esittäminen;
+- yksittäisen kuuden tunnin näytteen vaihenimen, valaistun osuuden ja vaihekulman näyttäminen;
+- käyttäjän valitseman näytteen esittäminen debug-näkymässä.
+
 Arkkitehtuurirajoitus:
 Graafinen tai muu visualisointikirjasto ei saa määrittää järjestelmän tietomallia. Visualisointi on yksi tapa tarkastella tietoa, ei tiedon alkuperäinen rakenne.
 
@@ -226,12 +236,13 @@ Graafinen tai muu visualisointikirjasto ei saa määrittää järjestelmän tiet
 
 Styles-kansio sisältää käyttöliittymän visuaaliseen esitykseen liittyvät tyylit.
 
-styles/
+web-app/styles/
 ├── reset.css
 ├── variables.css
 ├── layout.css
 ├── calendar.css
 ├── signal.css
+├── moon-phase.css
 └── responsive.css
 
 Vastuut:
@@ -241,6 +252,7 @@ Vastuut:
 - layout.css: sovelluksen yleinen asettelu;
 - calendar.css: kalenteriin ja ajallisiin näkymiin liittyvät tyylit;
 - signal.css: signaalien visuaalinen esittäminen;
+- moon-phase.css: Kuun Miriade-vaiheen debug-näkymän esittäminen;
 - responsive.css: eri näyttökokojen mukautukset.
 
 CSS ei sisällä sovelluksen toiminnallista logiikkaa eikä määrittele tietomalleja.
@@ -304,3 +316,7 @@ Mahdolliset rakenteelliset muutokset hyväksytetään käyttäjällä ennen tote
 ## Mercury data path (implemented)
 
 mercury-ephemeris.js fetches and validates the Miriade response. It retains response metadata and the untouched source row on each sample, alongside normalized numeric fields. mercury-phase-model.js derives phase intervals and stations from longitude. mercury-calendar-projection.js maps those events to calendar dates and computes weekly summaries for every numeric Miriade field. The presentation modules render per-week longitude samples, phase state, events, and the metric summary table. Mercury JSON export includes metadata, normalized fields, and original source rows.
+
+## Moon data path (implemented)
+
+moon-data-test.js fetches and validates the Moon Miriade response. It retains each source row and normalizes longitude and the returned phase angle. moon-phase-model.js derives illuminated fraction from the phase angle and infers waxing or waning from adjacent samples. moon-phase-view.js plots the six-hour samples across the dataset and displays the selected sample's phase label, angle, and illumination. This debug view does not interpolate exact phase event times.

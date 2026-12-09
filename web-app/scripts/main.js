@@ -27,6 +27,8 @@ import { loadEphemerisData, saveEphemerisJsonToDevice } from './data/mercury-eph
 import { buildMercuryCalendarData } from './data/mercury-calendar-projection.js';
 import { analyzeMercuryPhases } from './data/mercury-phase-model.js';
 import { loadMoonEphemerisData, saveMoonJsonToDevice } from './data/moon-data-test.js';
+import { deriveMoonPhaseRecords } from './data/moon-phase-model.js';
+import { renderMoonPhaseView } from './presentation/moon-phase-view.js';
 
 /**
  * Luo tai hakee DOM-elementin Miriade-testin ja vaiheanalyysin tilan näyttämistä varten (Merkurius).
@@ -226,6 +228,7 @@ async function runMoonMiriadeConnectionTest() {
         addDetailLi(`Kattavuus: ${records[0].timestamp} – ${records[records.length - 1].timestamp}`);
         addDetailLi(`Ensimmäinen pituusaste: ${records[0].longitude.toFixed(4)}°`);
         addDetailLi(`Viimeinen pituusaste: ${records[records.length - 1].longitude.toFixed(4)}°`);
+        addDetailLi(`Ensimmäinen Miriade-vaihekulma: ${records[0].phaseAngleDegrees.toFixed(2)}°`);
 
         statusContainer.appendChild(detailsUl);
 
@@ -253,6 +256,11 @@ async function runMoonMiriadeConnectionTest() {
 
         buttonContainer.appendChild(downloadButton);
         statusContainer.appendChild(buttonContainer);
+
+        const phaseViewContainer = document.createElement('div');
+        phaseViewContainer.id = 'moon-phase-debug-view';
+        statusContainer.appendChild(phaseViewContainer);
+        renderMoonPhaseView(phaseViewContainer, deriveMoonPhaseRecords(records));
 
     } catch (error) {
         console.error('LEVANAHTZEVAOT: Kuun Miriade-yhteystesti epäonnistui:', error);
