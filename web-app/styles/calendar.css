@@ -1,6 +1,6 @@
 .tkam-projection-root { width: 100%; padding: 1.1rem 0 0; color: var(--ink); }
 .tkam-multi-week-calendar { display: grid; gap: 2rem; }
-.tkam-calendar-week-section { position: relative; padding: 1rem; border: 1px solid var(--pine); background: rgba(251, 248, 235, .82); box-shadow: 5px 5px 0 rgba(27, 111, 115, .09); }
+.tkam-calendar-week-section { position: relative; padding: 1rem; border: 1px solid var(--pine); background: color-mix(in srgb, var(--paper-light) 82%, transparent); box-shadow: 5px 5px 0 color-mix(in srgb, var(--pine) 14%, transparent); }
 .tkam-week-view { width: 100%; margin: 0 auto; }
 .tkam-week-header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: .85rem; padding: 0 .1rem .7rem; border-bottom: 1px solid var(--paper-line); }
 .tkam-week-title { margin: 0; color: var(--pine); font: 700 1.26rem/1.15 var(--font-display); letter-spacing: .01em; }
@@ -14,24 +14,24 @@
 .tkam-day-name { overflow: hidden; color: var(--pine); font-size: .72rem; font-weight: 700; text-overflow: ellipsis; text-transform: uppercase; }
 .tkam-day-date { flex: 0 0 auto; color: var(--ink-soft); font: .78rem var(--font-display); font-variant-numeric: tabular-nums; }
 .tkam-day-content { display: flex; flex: 1; flex-direction: column; gap: .55rem; min-height: 112px; padding-top: .65rem; }
-.moon-day-data { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: .05rem .45rem; padding: .48rem; border: 1px solid rgba(27, 111, 115, .18); background: rgba(242, 204, 143, .18); }
+.moon-day-data { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: .05rem .45rem; padding: .48rem; border: 1px solid var(--paper-line); background: color-mix(in srgb, var(--apricot) 12%, var(--paper-light)); }
 .moon-day-glyph { grid-row: span 2; color: var(--pine); font-size: 1.55rem; line-height: 1; text-align: center; }
 .moon-day-label { overflow: hidden; color: var(--pine); font: 700 .76rem/1.2 var(--font-display); text-overflow: ellipsis; }
 .moon-day-illumination { color: var(--ink-soft); font-size: .65rem; font-variant-numeric: tabular-nums; }
 .moon-day-source { margin-top: .12rem; color: var(--ink-soft); font-size: .56rem; }
 .moon-day-empty { color: var(--ink-soft); font-size: .68rem; font-style: italic; }
-.tkam-mercury-event { margin: 0; padding: .35rem .45rem; border-left: 3px solid var(--terracotta); background: rgba(224, 122, 95, .12); color: var(--ink); font-size: .67rem; line-height: 1.35; }
+.tkam-mercury-event { margin: 0; padding: .35rem .45rem; border-left: 3px solid var(--terracotta); background: color-mix(in srgb, var(--terracotta) 12%, var(--paper-light)); color: var(--ink); font-size: .67rem; line-height: 1.35; }
 
-.tkam-signal-position { grid-column: span 1; min-height: 184px; border-color: var(--pine); background: #e8dfc7; }
+.tkam-signal-position { grid-column: span 1; min-height: 184px; border-color: var(--pine); background: var(--surface-raised); }
 .tkam-signal-position::before { background: var(--apricot); }
-.tkam-signal-position.signal-has-event { border-color: var(--terracotta); background: #f2e7d2; }
+.tkam-signal-position.signal-has-event { border-color: var(--terracotta); background: color-mix(in srgb, var(--terracotta) 9%, var(--surface-raised)); }
 .tkam-signal-position.signal-has-event::before { background: var(--terracotta); }
-.tkam-signal-card-header { display: flex; align-items: center; justify-content: space-between; min-height: 24px; padding-bottom: .5rem; border-bottom: 1px solid rgba(27, 111, 115, .24); }
+.tkam-signal-card-header { display: flex; align-items: center; justify-content: space-between; min-height: 24px; padding-bottom: .5rem; border-bottom: 1px solid var(--paper-line); }
 .tkam-signal-label { color: var(--pine); font-size: .66rem; font-weight: 800; letter-spacing: .17em; }
 .signal-event-count { color: var(--terracotta); font-size: .6rem; font-weight: 700; }
 .tkam-signal-content { flex: 1; min-height: 100px; padding-top: .55rem; }
 
-.tkam-weekly-projection-section { margin-top: .65rem; padding: .85rem; border-top: 2px solid var(--pine); background: #f0ead8; }
+.tkam-weekly-projection-section { margin-top: .65rem; padding: .85rem; border-top: 2px solid var(--pine); background: color-mix(in srgb, var(--surface-raised) 72%, var(--beige)); }
 .tkam-weekly-projection-section .tkam-projection-inner-wrapper { padding: 0; overflow-x: auto; }
 .tkam-projection-inner-wrapper h4 { margin: 0 0 .55rem; color: var(--pine); font: 700 .78rem var(--font-body); letter-spacing: .12em; }
 .tkam-projection-inner-wrapper > p { display: inline-block; margin: 0 .8rem .45rem 0; color: var(--ink); font-size: .78rem; }

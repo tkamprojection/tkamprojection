@@ -20,4 +20,24 @@
     --space-6: 3rem;
     --radius-paper: 4px;
     --page-width: 1440px;
+    --surface-night: #fbf8eb;
+    --surface-raised: #fbf8eb;
+    --border-night: rgba(27, 111, 115, .24);
+}
+
+:root[data-world-mode="night"] {
+    color-scheme: dark;
+    --pine: #AEB8A0;
+    --terracotta: #FF5C34;
+    --apricot: #E9F056;
+    --beige: #351E28;
+    --ink: #D7EFFF;
+    --ink-soft: #B7C7CA;
+    --paper-light: #422832;
+    --paper-line: rgba(215, 239, 255, .26);
+    --sea-deep: #21141b;
+    --shadow-ink: rgba(8, 4, 8, .48);
+    --surface-night: #2A1921;
+    --surface-raised: #482b37;
+    --border-night: rgba(215, 239, 255, .25);
 }

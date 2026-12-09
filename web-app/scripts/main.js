@@ -83,7 +83,41 @@ async function loadMoon() {
 function initNavigation() {
     const dialog = document.getElementById('site-portal');
     const toggle = document.getElementById('site-seal-toggle');
+    const worldToggle = document.getElementById('world-mode-toggle');
+    const worldContent = {
+        day: {
+            kicker: 'CTHULHU · VALOISA MAAILMA', title: 'Rannikko kuuntelee.',
+            intro: 'Näyte, muutto ja horisonttiin kertynyt paine. Päivän lukutavassa tavalliset havainnot alkavat vastata tulevaan alkujumaluuden saapumiseen.',
+            image: 'assets/day-world.svg', alt: 'Kenttätutkija seisoo rannalla näytepullojen ja hitaasti kohoavan, valoa taittavan vuoroveden äärellä.',
+            caption: 'Kenttäkirja · rannikko ennen nousuvettä', next: 'Avaa Necronomiconin yömaailma'
+        },
+        night: {
+            kicker: 'NECRONOMICON · SYNKKÄ MAAILMA', title: 'Kirja tuntee reitin.',
+            intro: 'Matkakirja, grimoire ja vaarallinen esine ovat saman myytin eri kerrostumia. Alhazredin reitti kulkee katkelmien, rituaalin ja meren alle piirretyn kosmologian läpi.',
+            image: 'assets/necronomicon-atlas.svg', alt: 'Avoin musta grimoire lepää syvän veden kartalla; sivuilla on omaperäisiä geometrisia merkkejä ja punainen vuorovesiviiva.',
+            caption: 'Yöatlas · katkelma reitistä, jota ei voi sulkea', next: 'Palaa Cthulhun valoisaan maailmaan'
+        }
+    };
+    const setWorld = (mode) => {
+        const night = mode === 'night';
+        document.documentElement.dataset.worldMode = mode;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', night ? '#351E28' : '#f4f1de');
+        const copy = worldContent[mode];
+        document.getElementById('portal-kicker').textContent = copy.kicker;
+        document.getElementById('portal-title').textContent = copy.title;
+        document.getElementById('world-intro').textContent = copy.intro;
+        const image = document.getElementById('world-art-image');
+        image.src = copy.image; image.alt = copy.alt;
+        document.getElementById('world-art-caption').textContent = copy.caption;
+        document.getElementById('world-toggle-copy').textContent = copy.next;
+        worldToggle?.setAttribute('aria-pressed', String(night));
+        try { localStorage.setItem('tkam-world-mode', mode); } catch { /* Private browsing may disable storage. */ }
+    };
+    let initialMode = 'day';
+    try { initialMode = localStorage.getItem('tkam-world-mode') === 'night' ? 'night' : 'day'; } catch { /* Keep the day world as the first-visit default. */ }
+    setWorld(initialMode);
     toggle?.addEventListener('click', () => dialog?.showModal());
+    worldToggle?.addEventListener('click', () => setWorld(document.documentElement.dataset.worldMode === 'night' ? 'day' : 'night'));
     dialog?.querySelector('.portal-close')?.addEventListener('click', () => dialog.close());
     dialog?.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
     dialog?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => dialog.close()));

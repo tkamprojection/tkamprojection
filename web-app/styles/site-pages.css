@@ -24,7 +24,7 @@
 .section-heading h3 { margin: .35rem 0 .45rem; color: var(--pine); font: 700 clamp(1.9rem, 3.8vw, 3.3rem)/1.08 var(--font-display); }
 .section-heading > p:last-child { margin: 0; color: var(--ink-soft); }
 .service-list { border-top: 1px solid var(--pine); }
-.service-card { border-bottom: 1px solid var(--pine); background: rgba(251, 248, 235, .62); }
+.service-card { border-bottom: 1px solid var(--pine); background: color-mix(in srgb, var(--paper-light) 72%, transparent); }
 .service-card summary { display: grid; grid-template-columns: 58px minmax(0, 1fr) 32px; align-items: center; gap: .7rem; padding: 1.1rem .7rem; cursor: pointer; list-style: none; }
 .service-card summary::-webkit-details-marker { display: none; }
 .service-number { color: var(--terracotta); font: italic 1.25rem var(--font-display); }
@@ -41,7 +41,7 @@
 .craft-card { min-width: 0; padding: .55rem .55rem 1rem; border: 1px solid var(--paper-line); background: var(--paper-light); transition: transform .18s ease, box-shadow .18s ease; }
 .craft-card:hover { transform: translateY(-4px); box-shadow: 5px 6px 0 rgba(27, 111, 115, .13); }
 .craft-card[hidden] { display: none; }
-.craft-art { position: relative; display: grid; height: 220px; place-items: center; overflow: hidden; background: #e8dfc7; }
+.craft-art { position: relative; display: grid; height: 220px; place-items: center; overflow: hidden; background: var(--surface-raised); }
 .craft-art::after { position: absolute; inset: 9px; border: 1px solid rgba(27, 111, 115, .35); content: ""; pointer-events: none; }
 .craft-meta { margin: 1rem 0 .22rem; color: var(--terracotta); font-size: .61rem; font-weight: 700; letter-spacing: .16em; }
 .craft-card h4 { margin: 0; color: var(--pine); font: 700 1.27rem/1.1 var(--font-display); }
@@ -78,6 +78,19 @@
 
 .feature-colophon { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding: .85rem .15rem; border-top: 1px solid var(--pine); color: var(--pine); font-size: .65rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
 .feature-colophon span:last-child { color: var(--ink-soft); font-family: var(--font-display); font-size: .82rem; font-style: italic; font-weight: 400; letter-spacing: 0; text-transform: none; }
+
+:root[data-world-mode="night"] .feature-hero,
+:root[data-world-mode="night"] .craft-card { box-shadow: 9px 9px 0 rgba(8, 4, 8, .32); }
+:root[data-world-mode="night"] .craft-art-quilt { background: #594239; }
+:root[data-world-mode="night"] .craft-art-cup { background: #624339; }
+:root[data-world-mode="night"] .craft-art-patch { background: #51403c; }
+:root[data-world-mode="night"] .craft-art-print { background: #584035; }
+:root[data-world-mode="night"] .quilt-wave-two { background: #57313b; }
+:root[data-world-mode="night"] .ceramic-cup { background: linear-gradient(160deg, #718174 0 45%, #351E28 46%); }
+:root[data-world-mode="night"] .patch-badge { background: #351E28; color: #D7EFFF; }
+:root[data-world-mode="night"] .print-frame { background: #D7EFFF; }
+:root[data-world-mode="night"] .primary-action { color: #351E28; }
+:root[data-world-mode="night"] .primary-action:hover { background: var(--apricot); }
 
 @media (max-width: 960px) {
     .feature-hero, .portfolio-hero { grid-template-columns: 1fr 1fr; gap: 1.5rem; min-height: 0; padding: 1.5rem; }

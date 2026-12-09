@@ -6,6 +6,8 @@ TKAM.PROJECTION is an evolving browser based personal information system. Its fi
 
 ## Current prototype
 
+The round seal opens two equal visual readings: the coastal Cthulhu day world and the Necronomicon night atlas. The day world is the first-visit default; visitors can switch the site palette and artwork in the seal sheet. Therapy and Crafts remain available there in either mode, while the calendar remains the home page.
+
 The app currently:
 
 - builds a calendar for a fixed date range using Gregorian dates and ISO 8601 weeks;

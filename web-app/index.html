@@ -18,7 +18,7 @@
 </head>
 
 <body>
-    <button id="site-seal-toggle" class="site-seal" type="button" aria-label="Avaa Cthulhu terapian ja käsityöportfolion sivut" aria-haspopup="dialog" aria-controls="site-portal">
+    <button id="site-seal-toggle" class="site-seal" type="button" aria-label="Avaa maailmojen sinetti" aria-haspopup="dialog" aria-controls="site-portal">
         <svg viewBox="0 0 64 64" aria-hidden="true">
             <circle class="seal-outer" cx="32" cy="32" r="29" />
             <circle class="seal-inner" cx="32" cy="32" r="24" />
@@ -31,9 +31,24 @@
     <dialog id="site-portal" class="site-portal" aria-labelledby="portal-title">
         <div class="portal-paper">
             <button class="portal-close" type="button" aria-label="Sulje">×</button>
-            <p class="eyebrow">TKAM.PROJECTION · LISÄLEHDET</p>
-            <h2 id="portal-title">Mihin avataan ovi?</h2>
-            <p class="portal-intro">Kalenteri pysyy tämän projektin pääsisäänkäyntinä. Sen vierestä löytyvät kaksi muuta työpöytää.</p>
+            <p class="eyebrow" id="portal-kicker">CTHULHU · VALOISA MAAILMA</p>
+            <h2 id="portal-title">Rannikko kuuntelee.</h2>
+            <div class="world-plate">
+                <figure class="world-art">
+                    <img id="world-art-image" src="assets/day-world.svg" alt="Kenttätutkija seisoo rannalla näytepullojen ja hitaasti kohoavan, valoa taittavan vuoroveden äärellä." width="960" height="620">
+                    <figcaption id="world-art-caption">Kenttäkirja · rannikko ennen nousuvettä</figcaption>
+                </figure>
+                <div class="world-reading">
+                    <p class="portal-intro" id="world-intro">Näyte, muutto ja horisonttiin kertynyt paine. Päivän lukutavassa tavalliset havainnot alkavat vastata tulevaan alkujumaluuden saapumiseen.</p>
+                    <button id="world-mode-toggle" class="world-mode-toggle" type="button" aria-pressed="false">
+                        <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="seal-outer" cx="32" cy="32" r="29"/><circle class="seal-inner" cx="32" cy="32" r="24"/><path class="seal-mark" d="M32 13c-4 8-12 10-12 19 0 4 3 7 7 7 3 0 5-2 5-5 0 3 2 5 5 5 4 0 7-3 7-7 0-9-8-11-12-19ZM17 47c5-3 10-3 15 0 5-3 10-3 15 0M23 52h18"/><circle class="seal-dot" cx="32" cy="32" r="2"/></svg>
+                        <span><strong id="world-toggle-title">Käännä sinetti</strong><small id="world-toggle-copy">Avaa Necronomiconin yömaailma</small></span>
+                        <span class="world-toggle-glyph" aria-hidden="true">↗</span>
+                    </button>
+                </div>
+            </div>
+            <div class="portal-destinations">
+                <p class="portal-destinations-label">Sinetin muut ovet</p>
             <div class="portal-links">
                 <a class="portal-link portal-link-therapy" href="#therapy">
                     <span class="portal-link-kicker">01 · VASTAANOTTO</span>
@@ -46,7 +61,8 @@
                     <span>Pieni kokoelma merellisiä, käsin tehtyjä esineitä.</span>
                 </a>
             </div>
-            <p class="portal-colophon">Käännä lehteä. Palaa kalenteriin sinetistä tai selaimen paluutoiminnolla.</p>
+            </div>
+            <p class="portal-colophon">Kaksi samanarvoista lukutapaa. Kalenteri pysyy etusivuna; terapia ja käsityöt ovat sen rinnakkaisia huoneita.</p>
         </div>
     </dialog>
 

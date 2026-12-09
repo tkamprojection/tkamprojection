@@ -3,6 +3,8 @@
 .signal-quiet-note { margin: 0; color: var(--ink-soft); font: italic .68rem/1.4 var(--font-display); }
 .signal-event-label { margin: 0; color: var(--terracotta); font-size: .64rem; font-weight: 700; }
 .signal-chart-grid { fill: none; stroke: rgba(27, 111, 115, .2); stroke-width: 1; }
+:root[data-world-mode="night"] .signal-chart-grid,
+:root[data-world-mode="night"] .signal-longitude-chart .signal-gridline { stroke: rgba(215, 239, 255, .26); }
 .signal-chart-line { fill: none; stroke: var(--pine); stroke-width: 2.4; vector-effect: non-scaling-stroke; }
 .signal-has-event .signal-chart-line { stroke: var(--terracotta); }
 .tkam-signal-inner-wrapper svg { display: block; width: 100%; height: auto; }
