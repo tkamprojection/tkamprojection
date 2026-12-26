@@ -98,6 +98,94 @@ function initNavigation() {
             caption: 'Yöatlas · katkelma reitistä, jota ei voi sulkea', next: 'Palaa Cthulhun valoisaan maailmaan'
         }
     };
+    const pageCopy = {
+        day: {
+            therapy: {
+                kicker: 'CTHULHU TERAPIA · VASTAANOTTO 01', lead: 'Kun meri vastaa,', emphasis: 'kuuntele ensin.',
+                lede: 'Kuvitteellinen vastaanotto ihmisille, jotka ovat muuttaneet työn perässä, keränneet näytteitä ja huomanneet arjen alkavan näyttää vieraalta.',
+                cta: 'Tutustu istuntoihin', fiction: 'Fiktiivinen ja humoristinen palveluluonnos. Ei oikea terapia- tai terveyspalvelu.',
+                image: 'assets/therapy-shore.svg', alt: 'Vanha kenttätutkija seisoo näytepulloineen rannalla; kaukana vedenpinnan yllä kohoaa vieras, musteinen siluetti.',
+                caption: 'Rannikon kenttämuistiinpano · havainto 01', sectionKicker: 'VASTAANOTON MENU',
+                sectionTitle: 'Istunnot epävarmoille ajoille', sectionIntro: 'Valitse kuvitteellinen istunto ja avaa sen kuvaus. Ei ajanvarausta, maksuja tai oikeita terveysväitteitä.',
+                services: [
+                    ['Uusi työ, vanha rannikko', 'Ensimmäinen keskustelu · 45 min', 'Muutto on tehty, näytteet on merkitty ja majatalon huoneessa on hiljaista. Istunnossa käydään läpi, mikä kuuluu uuteen arkeen ja mikä tuntuu tulleen mereltä mukaan.'],
+                    ['Kaupan ja kaatopaikan väli', 'Arjen maadoitus · 30 min', 'Havaintolomake tavallisille asioille: ostoslista, näytepullo, kellonaika ja se, mitä ei vielä tarvitse selittää. Sopii tarinan henkilölle ennen kuin selitys löytyy.'],
+                    ['Kun horisontti muuttuu', 'Unien ja havaintojen arkisto · 60 min', 'Unet, merenpinta ja kenttämuistiinpanot asetetaan aikajanalle. Näkymä ei ratkaise, mikä kokemus oli totta; se auttaa näkemään, mitä tapahtui ja missä järjestyksessä.']
+                ], footerTitle: 'CTHULHU TERAPIA', footerCopy: 'Arkinen havainto on myös havainto.'
+            },
+            portfolio: {
+                kicker: 'KÄSITYÖPORTFOLIO · TYÖHUONE', lead: 'Pieniä esineitä', emphasis: 'suuren meren reunalta.',
+                lede: 'Tekstiiliä, savea ja paperia. Jokainen työ on käsin tehty, hieman suolainen ja tarpeeksi omituinen omaksi itsekseen.',
+                cta: 'Selaa töitä', image: 'assets/craft-worktable.svg',
+                alt: 'Käsityöpöytä, jossa on merensininen tilkkutyö, savikuppi, kirjailtu kangasmerkki ja käsin painettu kortti.',
+                caption: 'Työpöytä · valikoima 01—04', galleryKicker: 'KOKOELMA · 04 TYÖTÄ',
+                galleryTitle: 'Työpöydältä', galleryIntro: 'Valitse materiaali rajataksesi näkymää.',
+                items: [
+                    ['TEKSTIILI · 01', 'Vuorovesipeitto', 'Puuvillatilkuista koottu yötaivaan ja rannan kartta.'],
+                    ['SAVI · 02', 'Rantakuppi', 'Lasitettu kivitavaramuki, jonka pinta vaihtaa sävyä valossa.'],
+                    ['KIRJONTA · 03', 'Näyte 7B', 'Kirjailtu kangasmerkki kenttätakin sisäpuolelle.'],
+                    ['PAINANTA · 04', 'Horisontti, kahdesti', 'Kaksivärinen käsin painettu kortti, pieni erä.']
+                ], footerTitle: 'KÄSITYÖPORTFOLIO', footerCopy: 'Kaikki pinnat ovat käsin tehtyjä.'
+            }
+        },
+        night: {
+            therapy: {
+                kicker: 'NECRONOMICON TERAPIA · LUKUSALI 02', lead: 'Kun kirja vastaa,', emphasis: 'älä lue yksin.',
+                lede: 'Kuvitteellinen lukusali niille, jotka ovat löytäneet nimensä marginaalista. Alhazredin matkakirja, Raimin elävä kirja ja Simonin moderni okkulttinen synteesi ovat tämän maailman eri kerrostumia.',
+                cta: 'Avaa istunnot', fiction: 'Fiktiivinen ja humoristinen palveluluonnos. Ei oikea terapia- tai terveyspalvelu.',
+                image: 'assets/therapy-necronomicon.svg', alt: 'Yöatlas ja avoin käsikirjoitus; lukija tutkii sivun reunaan ilmestynyttä punaista vuorovesimerkkiä.',
+                caption: 'Lukusali · folio IX / marginaalimerkintä', sectionKicker: 'LUKUSALIN ISTUNNOT',
+                sectionTitle: 'Seuraa katkelmaa varoen', sectionIntro: 'Avaa kuvitteellinen istunto. Ei ajanvarausta, maksuja tai oikeita terveysväitteitä.',
+                services: [
+                    ['Alhazredin reittikirja', 'Matkan ja muistin kartoitus · 45 min', 'Aseta matkan paikat ja muistiin jääneet nimet samalle kartalle. Reitti voi olla kertomus, eikä kertomusta tarvitse todistaa yhdellä lähteellä.'],
+                    ['Marginaali lukee takaisin', 'Katkelmien järjestäminen · 30 min', 'Kirjoita ylös, mitä sivulla todella lukee, mitä muistat lukeneesi ja mikä ilmestyi vasta myöhemmin. Jätä tyhjälle kohdalle tilaa.'],
+                    ['Kirja suljetaan aamunkoitteessa', 'Lukemisen jälkikaiku · 60 min', 'Unet, rituaalikohtaukset ja arjen tapahtumat saavat omat aikajanansa. Elävä kirja kuuluu tarinaan; lukijan ei tarvitse jäädä sen sisään.']
+                ], footerTitle: 'NECRONOMICON TERAPIA', footerCopy: 'Jokainen katkelma on myös reunus.'
+            },
+            portfolio: {
+                kicker: 'NECRONOMICONIN TYÖHUONE · ESINEKOKOELMA', lead: 'Sivujen väliin', emphasis: 'jääneitä esineitä.',
+                lede: 'Käsin ommeltuja kansia, uunissa syntyneitä astioita ja karttoja, jotka eivät lupaa samaa reittiä kahdesti. Jokainen työ on uusi tulkinta, ei muinaisesineen jäljennös.',
+                cta: 'Avaa esinekokoelma', image: 'assets/craft-necronomicon.svg',
+                alt: 'Käsintehtyjä Necronomiconin maailman esineitä: kangassidonnainen folio, tumma saviastia, kirjottu merkki ja mahdottoman rannikon karttavedos.',
+                caption: 'Esinekokoelma · neljä uutta tulkintaa', galleryKicker: 'KOKOELMA · 04 KATKELMAA',
+                galleryTitle: 'Pöydälle jääneet', galleryIntro: 'Rajaa kokoelmaa materiaalin mukaan; kukin esine kuuluu samaan yöatlakseen.',
+                items: [
+                    ['TEKSTIILI · FOLIO I', 'Yön kansi', 'Tilkuista ommeltu kartta pitää reitin koossa, vaikka rannikko vaihtuu.'],
+                    ['SAVI · ASTIA II', 'Mustan vuoroveden astia', 'Käsin lasitettu savi, jonka pinnan rengas palaa aina alkukohtaansa.'],
+                    ['KIRJONTA · MERKKI III', 'Marginaalin sinetti', 'Kangaskanteen ommeltu merkki suojaa tyhjää kohtaa.'],
+                    ['PAINANTA · KARTTA IV', 'Kaupunki laskuvedessä', 'Kaksivärinen vedos paikasta, joka näkyy vain kartan taitteessa.']
+                ], footerTitle: 'NECRONOMICONIN TYÖHUONE', footerCopy: 'Kaikki esineet ovat uusia tulkintoja.'
+            }
+        }
+    };
+    const setText = (id, value) => { const element = document.getElementById(id); if (element) element.textContent = value; };
+    const applyPageCopy = (mode) => {
+        const therapy = pageCopy[mode].therapy;
+        setText('therapy-kicker', therapy.kicker); setText('therapy-heading-lead', therapy.lead); setText('therapy-heading-em', therapy.emphasis);
+        setText('therapy-lede', therapy.lede); setText('therapy-cta', therapy.cta); setText('therapy-fiction-note', therapy.fiction);
+        const therapyImage = document.getElementById('therapy-art-image');
+        therapyImage.src = therapy.image; therapyImage.alt = therapy.alt; setText('therapy-art-caption', therapy.caption);
+        setText('therapy-services-kicker', therapy.sectionKicker); setText('services-heading', therapy.sectionTitle); setText('therapy-services-intro', therapy.sectionIntro);
+        therapy.services.forEach(([title, meta, body], index) => {
+            document.querySelector(`[data-therapy-service-title="${index}"]`).textContent = title;
+            document.querySelector(`[data-therapy-service-meta="${index}"]`).textContent = meta;
+            document.querySelector(`[data-therapy-service-body="${index}"]`).textContent = body;
+        });
+        setText('therapy-colophon-title', therapy.footerTitle); setText('therapy-colophon-copy', therapy.footerCopy);
+
+        const portfolio = pageCopy[mode].portfolio;
+        setText('portfolio-kicker', portfolio.kicker); setText('portfolio-heading-lead', portfolio.lead); setText('portfolio-heading-em', portfolio.emphasis);
+        setText('portfolio-lede', portfolio.lede); setText('portfolio-cta', portfolio.cta);
+        const portfolioImage = document.getElementById('portfolio-art-image');
+        portfolioImage.src = portfolio.image; portfolioImage.alt = portfolio.alt; setText('portfolio-art-caption', portfolio.caption);
+        setText('portfolio-gallery-kicker', portfolio.galleryKicker); setText('gallery-heading', portfolio.galleryTitle); setText('portfolio-gallery-intro', portfolio.galleryIntro);
+        portfolio.items.forEach(([meta, title, description], index) => {
+            document.querySelector(`[data-portfolio-meta="${index}"]`).textContent = meta;
+            document.querySelector(`[data-portfolio-title="${index}"]`).textContent = title;
+            document.querySelector(`[data-portfolio-description="${index}"]`).textContent = description;
+        });
+        setText('portfolio-colophon-title', portfolio.footerTitle); setText('portfolio-colophon-copy', portfolio.footerCopy);
+    };
     const setWorld = (mode) => {
         const night = mode === 'night';
         document.documentElement.dataset.worldMode = mode;
@@ -111,6 +199,7 @@ function initNavigation() {
         document.getElementById('world-art-caption').textContent = copy.caption;
         document.getElementById('world-toggle-copy').textContent = copy.next;
         worldToggle?.setAttribute('aria-pressed', String(night));
+        applyPageCopy(mode);
         try { localStorage.setItem('tkam-world-mode', mode); } catch { /* Private browsing may disable storage. */ }
     };
     let initialMode = 'day';

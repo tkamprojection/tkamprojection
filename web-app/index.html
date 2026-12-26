@@ -99,62 +99,62 @@
             <a class="return-bookmark" href="#calendar">← Takaisin kalenteriin</a>
             <div class="feature-hero therapy-hero">
                 <div class="feature-copy">
-                    <p class="eyebrow">CTHULHU TERAPIA · VASTAANOTTO 01</p>
-                    <h2 id="therapy-heading">Kun meri vastaa, <em>kuuntele ensin.</em></h2>
-                    <p class="feature-lede">Kuvitteellinen vastaanotto ihmisille, jotka ovat muuttaneet työn perässä, keränneet näytteitä ja huomanneet arjen alkavan näyttää vieraalta.</p>
-                    <a class="primary-action" href="#therapy-services">Tutustu istuntoihin <span aria-hidden="true">↓</span></a>
-                    <p class="fiction-note">Fiktiivinen ja humoristinen palveluluonnos. Ei oikea terapia- tai terveyspalvelu.</p>
+                    <p class="eyebrow" id="therapy-kicker">CTHULHU TERAPIA · VASTAANOTTO 01</p>
+                    <h2 id="therapy-heading"><span id="therapy-heading-lead">Kun meri vastaa,</span> <em id="therapy-heading-em">kuuntele ensin.</em></h2>
+                    <p class="feature-lede" id="therapy-lede">Kuvitteellinen vastaanotto ihmisille, jotka ovat muuttaneet työn perässä, keränneet näytteitä ja huomanneet arjen alkavan näyttää vieraalta.</p>
+                    <a class="primary-action" href="#therapy-services"><span id="therapy-cta">Tutustu istuntoihin</span> <span aria-hidden="true">↓</span></a>
+                    <p class="fiction-note" id="therapy-fiction-note">Fiktiivinen ja humoristinen palveluluonnos. Ei oikea terapia- tai terveyspalvelu.</p>
                 </div>
                 <figure class="feature-art therapy-art">
-                    <img src="assets/therapy-shore.svg" alt="Vanha kenttätutkija seisoo näytepulloineen rannalla; kaukana vedenpinnan yllä kohoaa vieras, musteinen siluetti." width="960" height="760">
-                    <figcaption>Rannikon kenttämuistiinpano · havainto 01</figcaption>
+                    <img id="therapy-art-image" src="assets/therapy-shore.svg" alt="Vanha kenttätutkija seisoo näytepulloineen rannalla; kaukana vedenpinnan yllä kohoaa vieras, musteinen siluetti." width="960" height="760">
+                    <figcaption id="therapy-art-caption">Rannikon kenttämuistiinpano · havainto 01</figcaption>
                 </figure>
             </div>
 
             <section id="therapy-services" class="service-section" aria-labelledby="services-heading">
                 <div class="section-heading">
-                    <p class="eyebrow">VASTAANOTON MENU</p>
+                    <p class="eyebrow" id="therapy-services-kicker">VASTAANOTON MENU</p>
                     <h3 id="services-heading">Istunnot epävarmoille ajoille</h3>
-                    <p>Valitse kuvitteellinen istunto ja avaa sen kuvaus. Ei ajanvarausta, maksuja tai oikeita terveysväitteitä.</p>
+                    <p id="therapy-services-intro">Valitse kuvitteellinen istunto ja avaa sen kuvaus. Ei ajanvarausta, maksuja tai oikeita terveysväitteitä.</p>
                 </div>
                 <div class="service-list">
                     <details class="service-card">
-                        <summary><span class="service-number">01</span><span><strong>Uusi työ, vanha rannikko</strong><small>Ensimmäinen keskustelu · 45 min</small></span><span class="service-open" aria-hidden="true">+</span></summary>
-                        <p>Muutto on tehty, näytteet on merkitty ja majatalon huoneessa on hiljaista. Istunnossa käydään läpi, mikä kuuluu uuteen arkeen ja mikä tuntuu tulleen mereltä mukaan.</p>
+                        <summary><span class="service-number">01</span><span><strong data-therapy-service-title="0">Uusi työ, vanha rannikko</strong><small data-therapy-service-meta="0">Ensimmäinen keskustelu · 45 min</small></span><span class="service-open" aria-hidden="true">+</span></summary>
+                        <p data-therapy-service-body="0">Muutto on tehty, näytteet on merkitty ja majatalon huoneessa on hiljaista. Istunnossa käydään läpi, mikä kuuluu uuteen arkeen ja mikä tuntuu tulleen mereltä mukaan.</p>
                     </details>
                     <details class="service-card">
-                        <summary><span class="service-number">02</span><span><strong>Kaupan ja kaatopaikan väli</strong><small>Arjen maadoitus · 30 min</small></span><span class="service-open" aria-hidden="true">+</span></summary>
-                        <p>Havaintolomake tavallisille asioille: ostoslista, näytepullo, kellonaika ja se, mitä ei vielä tarvitse selittää. Sopii tarinan henkilölle ennen kuin selitys löytyy.</p>
+                        <summary><span class="service-number">02</span><span><strong data-therapy-service-title="1">Kaupan ja kaatopaikan väli</strong><small data-therapy-service-meta="1">Arjen maadoitus · 30 min</small></span><span class="service-open" aria-hidden="true">+</span></summary>
+                        <p data-therapy-service-body="1">Havaintolomake tavallisille asioille: ostoslista, näytepullo, kellonaika ja se, mitä ei vielä tarvitse selittää. Sopii tarinan henkilölle ennen kuin selitys löytyy.</p>
                     </details>
                     <details class="service-card">
-                        <summary><span class="service-number">03</span><span><strong>Kun horisontti muuttuu</strong><small>Unien ja havaintojen arkisto · 60 min</small></span><span class="service-open" aria-hidden="true">+</span></summary>
-                        <p>Unet, merenpinta ja kenttämuistiinpanot asetetaan aikajanalle. Näkymä ei ratkaise, mikä kokemus oli totta; se auttaa näkemään, mitä tapahtui ja missä järjestyksessä.</p>
+                        <summary><span class="service-number">03</span><span><strong data-therapy-service-title="2">Kun horisontti muuttuu</strong><small data-therapy-service-meta="2">Unien ja havaintojen arkisto · 60 min</small></span><span class="service-open" aria-hidden="true">+</span></summary>
+                        <p data-therapy-service-body="2">Unet, merenpinta ja kenttämuistiinpanot asetetaan aikajanalle. Näkymä ei ratkaise, mikä kokemus oli totta; se auttaa näkemään, mitä tapahtui ja missä järjestyksessä.</p>
                     </details>
                 </div>
             </section>
-            <footer class="feature-colophon"><span>CTHULHU TERAPIA</span><span>Arkinen havainto on myös havainto.</span></footer>
+            <footer class="feature-colophon"><span id="therapy-colophon-title">CTHULHU TERAPIA</span><span id="therapy-colophon-copy">Arkinen havainto on myös havainto.</span></footer>
         </section>
 
         <section id="portfolio-page" class="app-page feature-page portfolio-page" data-app-page="portfolio" aria-labelledby="portfolio-heading" hidden>
             <a class="return-bookmark" href="#calendar">← Takaisin kalenteriin</a>
             <div class="feature-hero portfolio-hero">
                 <figure class="feature-art portfolio-art">
-                    <img src="assets/craft-worktable.svg" alt="Käsityöpöytä, jossa on merensininen tilkkutyö, savikuppi, kirjailtu kangasmerkki ja käsin painettu kortti." width="960" height="760">
-                    <figcaption>Työpöytä · valikoima 01—04</figcaption>
+                    <img id="portfolio-art-image" src="assets/craft-worktable.svg" alt="Käsityöpöytä, jossa on merensininen tilkkutyö, savikuppi, kirjailtu kangasmerkki ja käsin painettu kortti." width="960" height="760">
+                    <figcaption id="portfolio-art-caption">Työpöytä · valikoima 01—04</figcaption>
                 </figure>
                 <div class="feature-copy">
-                    <p class="eyebrow">KÄSITYÖPORTFOLIO · TYÖHUONE</p>
-                    <h2 id="portfolio-heading">Pieniä esineitä <em>suuren meren reunalta.</em></h2>
-                    <p class="feature-lede">Tekstiiliä, savea ja paperia. Jokainen työ on käsin tehty, hieman suolainen ja tarpeeksi omituinen omaksi itsekseen.</p>
-                    <a class="primary-action" href="#craft-gallery">Selaa töitä <span aria-hidden="true">↓</span></a>
+                    <p class="eyebrow" id="portfolio-kicker">KÄSITYÖPORTFOLIO · TYÖHUONE</p>
+                    <h2 id="portfolio-heading"><span id="portfolio-heading-lead">Pieniä esineitä</span> <em id="portfolio-heading-em">suuren meren reunalta.</em></h2>
+                    <p class="feature-lede" id="portfolio-lede">Tekstiiliä, savea ja paperia. Jokainen työ on käsin tehty, hieman suolainen ja tarpeeksi omituinen omaksi itsekseen.</p>
+                    <a class="primary-action" href="#craft-gallery"><span id="portfolio-cta">Selaa töitä</span> <span aria-hidden="true">↓</span></a>
                 </div>
             </div>
 
             <section id="craft-gallery" class="craft-gallery" aria-labelledby="gallery-heading">
                 <div class="section-heading">
-                    <p class="eyebrow">KOKOELMA · 04 TYÖTÄ</p>
+                    <p class="eyebrow" id="portfolio-gallery-kicker">KOKOELMA · 04 TYÖTÄ</p>
                     <h3 id="gallery-heading">Työpöydältä</h3>
-                    <p>Valitse materiaali rajataksesi näkymää.</p>
+                    <p id="portfolio-gallery-intro">Valitse materiaali rajataksesi näkymää.</p>
                 </div>
                 <div class="gallery-filters" role="group" aria-label="Suodata töitä materiaalin mukaan">
                     <button class="filter-button is-active" type="button" data-craft-filter="all" aria-pressed="true">Kaikki</button>
@@ -165,24 +165,24 @@
                 <div class="craft-grid">
                     <article class="craft-card" data-craft-category="textile">
                         <div class="craft-art craft-art-quilt" aria-hidden="true"><span class="quilt-moon"></span><span class="quilt-wave quilt-wave-one"></span><span class="quilt-wave quilt-wave-two"></span><span class="quilt-stitch"></span></div>
-                        <p class="craft-meta">TEKSTIILI · 01</p><h4>Vuorovesipeitto</h4><p>Puuvillatilkuista koottu yötaivaan ja rannan kartta.</p>
+                        <p class="craft-meta" data-portfolio-meta="0">TEKSTIILI · 01</p><h4 data-portfolio-title="0">Vuorovesipeitto</h4><p data-portfolio-description="0">Puuvillatilkuista koottu yötaivaan ja rannan kartta.</p>
                     </article>
                     <article class="craft-card" data-craft-category="clay">
                         <div class="craft-art craft-art-cup" aria-hidden="true"><span class="ceramic-cup"><i></i></span><span class="ceramic-shadow"></span><span class="ceramic-moon"></span></div>
-                        <p class="craft-meta">SAVI · 02</p><h4>Rantakuppi</h4><p>Lasitettu kivitavaramuki, jonka pinta vaihtaa sävyä valossa.</p>
+                        <p class="craft-meta" data-portfolio-meta="1">SAVI · 02</p><h4 data-portfolio-title="1">Rantakuppi</h4><p data-portfolio-description="1">Lasitettu kivitavaramuki, jonka pinta vaihtaa sävyä valossa.</p>
                     </article>
                     <article class="craft-card" data-craft-category="textile">
                         <div class="craft-art craft-art-patch" aria-hidden="true"><span class="patch-badge"><i>∿</i><b>FIELD<br>NOTE</b></span><span class="patch-thread"></span></div>
-                        <p class="craft-meta">KIRJONTA · 03</p><h4>Näyte 7B</h4><p>Kirjailtu kangasmerkki kenttätakin sisäpuolelle.</p>
+                        <p class="craft-meta" data-portfolio-meta="2">KIRJONTA · 03</p><h4 data-portfolio-title="2">Näyte 7B</h4><p data-portfolio-description="2">Kirjailtu kangasmerkki kenttätakin sisäpuolelle.</p>
                     </article>
                     <article class="craft-card" data-craft-category="paper">
                         <div class="craft-art craft-art-print" aria-hidden="true"><span class="print-frame"><i></i><b></b><em></em><small></small></span></div>
-                        <p class="craft-meta">PAINANTA · 04</p><h4>Horisontti, kahdesti</h4><p>Kaksivärinen käsin painettu kortti, pieni erä.</p>
+                        <p class="craft-meta" data-portfolio-meta="3">PAINANTA · 04</p><h4 data-portfolio-title="3">Horisontti, kahdesti</h4><p data-portfolio-description="3">Kaksivärinen käsin painettu kortti, pieni erä.</p>
                     </article>
                 </div>
                 <p class="gallery-empty" hidden>Ei töitä tässä materiaalissa.</p>
             </section>
-            <footer class="feature-colophon"><span>KÄSITYÖPORTFOLIO</span><span>Kaikki pinnat ovat käsin tehtyjä.</span></footer>
+            <footer class="feature-colophon"><span id="portfolio-colophon-title">KÄSITYÖPORTFOLIO</span><span id="portfolio-colophon-copy">Kaikki pinnat ovat käsin tehtyjä.</span></footer>
         </section>
     </main>
 
