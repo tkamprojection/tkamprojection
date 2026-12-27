@@ -1,5 +1,5 @@
 /**
- * @file scripts/data/calendar-period.js
+ * @file scripts/data/calendar-objects/calendar-period.js
  * @description TKAM.PROJECTION - Moniviikkokalenterin tietorakenteen muodostaja (Data Layer)
  * 
  * ============================================================================
@@ -35,8 +35,8 @@
  *   astronomisesta laskennasta.
  */
 
-import { parseISODate, formatISODate } from '../core/dates.js';
-import { getISOWeekInfo } from '../core/iso-week.js';
+import { parseISODate, formatISODate } from '../../core/dates.js';
+import { getISOWeekInfo } from '../../core/iso-week.js';
 
 /**
  * Generoi moniviikkokalenterin annetun aloitus- ja päättymispäivän välille.

@@ -1,5 +1,5 @@
 /**
- * @file scripts/data/moon-phase-model.js
+ * @file scripts/data/moon-objects/moon-phase-model.js
  * @description Derives the illuminated fraction and a debug phase label from Miriade phase angles.
  *
  * PURPOSE AND RESPONSIBILITIES:

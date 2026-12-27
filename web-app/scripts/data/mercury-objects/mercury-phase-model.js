@@ -1,5 +1,5 @@
 /**
- * @file scripts/data/mercury-phase-model.js
+ * @file scripts/data/mercury-objects/mercury-phase-model.js
  * @description TKAM.PROJECTION - Merkuriuksen liikevaiheiden, varjojaksojen ja yhtenäisen aikajanan mallinnus (Data/Logic Layer)
  * 
  * ============================================================================
@@ -9,7 +9,7 @@
  * 1. Moduulin tarkoitus ja vastuut
  * - Tämä moduuli kuuluu TKAM.PROJECTION-arkkitehtuurin laskenta- ja logiikkakerrokseen.
  * - Sen tehtävänä on analysoida valmiita Merkuriuksen ephemeriditietueita 
- *   (scripts/data/mercury-ephemeris.js) ja tuottaa niistä aukoton, katkeamaton aikajana 
+ *   (scripts/data/mercury-objects/mercury-ephemeris.js) ja tuottaa niistä aukoton, katkeamaton aikajana 
  *   sekä liikevaiheet: DIRECT, PRE_SHADOW, RETROGRADE, POST_SHADOW ja INCOMPLETE.
  * - Moduuli toteuttaa tarkan station-pisteiden interpoloinnin ohittamalla neutraalit nopeudet 
  *   ja etsimällä ei-neutraalien nopeuksien keskipisteiden välisen nollakohdan.
@@ -39,7 +39,7 @@
  * - Moduuli ei suorita verkkopyyntöjä eikä hae ephemerididataa verkosta. Viikkokoostetta käyttää mercury-calendar-projection.js.
  * 
  * 3. Riippuvuudet
- * - Moduuli on riippuvainen valmiiksi validoiduista ephemeriditietueista (scripts/data/mercury-ephemeris.js).
+ * - Moduuli on riippuvainen valmiiksi validoiduista ephemeriditietueista (scripts/data/mercury-objects/mercury-ephemeris.js).
  * 
  * 4. Keskeiset algoritmiset oletukset ja rajoitukset
  * - Kolmiportainen nopeuksien luokitus (POSITIVE, NEGATIVE, NEUTRAL) perustuu parametriin 

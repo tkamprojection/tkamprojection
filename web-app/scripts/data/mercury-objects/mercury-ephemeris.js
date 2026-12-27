@@ -1,5 +1,5 @@
 /**
- * @file scripts/data/mercury-ephemeris.js
+ * @file scripts/data/mercury-objects/mercury-ephemeris.js
  * @description TKAM.PROJECTION - IMCCE Miriade -ephemerididatan tarjoaja ja validoija (Data Layer)
  * 
  * ============================================================================
