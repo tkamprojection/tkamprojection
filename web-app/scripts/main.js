@@ -3,7 +3,7 @@ import { renderCalendarView } from './presentation/calendar-view.js';
 import { loadEphemerisData, saveEphemerisJsonToDevice } from './data/mercury-objects/mercury-ephemeris.js';
 import { buildMercuryCalendarData } from './data/mercury-objects/mercury-calendar-projection.js';
 import { analyzeMercuryPhases } from './data/mercury-objects/mercury-phase-model.js';
-import { loadMoonEphemerisData, saveMoonJsonToDevice } from './data/moon-objects/moon-data-test.js';
+import { loadMoonEphemerisData, saveMoonJsonToDevice } from './data/moon-objects/moon-ephemeris.js';
 import { deriveMoonPhaseRecords } from './data/moon-objects/moon-phase-model.js';
 import { buildMoonCalendarData } from './data/moon-objects/moon-calendar-projection.js';
 import { renderMoonPhaseView } from './presentation/moon-phase-view.js';
