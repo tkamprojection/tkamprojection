@@ -1,44 +1,6 @@
 /**
  * @file scripts/presentation/calendar-view.js
- * @description TKAM.PROJECTION - Moniviikkokalenterin esityskerroksen orkestrointi (Presentation Layer)
- * 
- * ============================================================================
- * DA-002 ARKKITEHTuurinen DOKUMENTOINTI JA PERUSTELUT
- * ============================================================================
- * 
- * 1. Moduulin tarkoitus ja vastuut
- * - Tämä moduuli vastaa koko moniviikkokalenterin (esim. 17 ISO-viikkoa) renderöinnistä
- *   yhtenäiseksi, pystysuunnassa vieritettäväksi dokumenttinäkymäksi.
- * - Se toimii esityskerroksen orkestroijana, joka kokoaa olemassa olevat viikko-, signaali-
- *   ja projektio-komponentit yhteen.
- * - Moduuli ei suorita päivämäärä-, viikko- tai astronomista laskentaa eikä muuta tietomallia.
- * 
- * 2. Juurisäiliön hallinta ja ennakkotarkistukset
- * - Juurisäiliö selvitetään (`week-view-container` ensisijaisesti, `.tkam-projection-root` 
- *   toissijaisesti) ennen viikkojen renderöinnin aloittamista. Jos sitä ei löydy, luodaan
- *   uusi säiliö muistiin, mutta sitä ei vielä liitetä dokumenttiin eikä olemassa olevaa
- *   säiliötä tyhjennetä ennenaikaisesti.
- * 
- * 3. Viikkojen yksilöllisyys ja rakenteellinen validointi
- * - Ennen minkäänlaisia DOM-muutoksia varmistetaan, että jokaisella viikolla on kelvollinen
- *   `meta.weekId` ja että sama tunniste ei esiinny kahdesti. Mahdolliset virheet tai
- *   päällekkäisyydet hylätään heti poikkeuksella ennen piirtoprosessia.
- * 
- * 4. Komponenttirajapinnat ja eristys (SIGNAL ja Weekly Projection)
- * - `renderWeekView(viewData, targetContainer)` renderöi viikon rungon (otsake, päivät,
- *   signal-pohja) sille annettuun kohdesäiliöön. Sen jälkeen tarkistetaan pakollisena,
- *   että `.tkam-signal-content`-elementti löytyy.
- * - `renderSignalContent(signalData, targetContainer)` ja `renderProjectionView(projectionData, 
- *   targetContainer)` rajoittuvat täysin omiin kohdesäiliöihinsä eivätkä koske globaaliin 
- *   juureen tai ympäröivään rakenteeseen.
- * 
- * 5. Turvallinen in-memory wrapper ja lopullinen atominen kiinnitys
- * - Kaikki viikot renderöidään ensin väliaikaiseen wrapper-elementtiin (muistiin). Jos jokin
- *   vaihe epäonnistuu, olemassa oleva näkyvä kalenteri säilyy täysin koskemattomana. Vasta
- *   kun kaikkien viikkojen renderöinti on todettu onnistuneeksi, suoritetaan lopullinen
- *   kiinnitys: olemassa olevalle säiliölle käytetään `replaceChildren`-metodia yhden atomisen
- *   DOM-operaation takaamiseksi, ja uudelle säiliölle wrapper liitetään ensin sisälle ja sen
- *   jälkeen juurisäiliö liitetään vasta dokumentin bodyyn.
+ * @description TKAM.PROJECTION - Rullaavan moniviikkokalenterin esityskerroksen orkestrointi (Presentation Layer)
  */
 
 import { renderWeekView } from './week-view.js';
@@ -46,17 +8,316 @@ import { renderSignalContent } from './signal-view.js';
 import { renderProjectionView } from './projection-view.js';
 
 /**
- * Renderöi koko moniviikkokalenterin DOM-rakenteeseen yhtenäisenä,
- * pystysuunnassa vieritettävänä näkymänä turvallisesti väliaikaisen wrapperin kautta.
- * 
+ * Luo ja hallinnoi rullaavaa viikkokalenteria sekä sen vieritys-UX:ää
+ * (ylä-/ala-sentinelit, ankkuroitu taaksepäin rullaus ja työkalupalkki).
+ */
+export class RollingCalendarView {
+    /**
+     * @param {Object} options
+     * @param {HTMLElement} [options.container]
+     * @param {Object|null} [options.dataScope]
+     * @param {Function} [options.onRequestPrepend]
+     * @param {Function} [options.onRequestAppend]
+     */
+    constructor({ container = null, dataScope = null, onRequestPrepend = null, onRequestAppend = null } = {}) {
+        this.container = container || document.getElementById('week-view-container') || document.querySelector('.tkam-projection-root');
+        if (!this.container) {
+            this.container = document.createElement('section');
+            this.container.id = 'week-view-container';
+            this.container.className = 'tkam-projection-root';
+            document.body.appendChild(this.container);
+        }
+
+        this.dataScope = dataScope;
+        this.onRequestPrepend = onRequestPrepend;
+        this.onRequestAppend = onRequestAppend;
+
+        this.toolbarEl = null;
+        this.scopeBadgeEl = null;
+        this.listEl = null;
+        this.topSentinel = null;
+        this.bottomSentinel = null;
+        this.observer = null;
+        this.hasUserScrolled = false;
+        this.isUpdating = false;
+        this.weekElements = new Map();
+
+        this.#handleScroll = this.#handleScroll.bind(this);
+    }
+
+    /**
+     * Alustaa rullaavan kalenterinäkymän alkuperäisillä viikoilla.
+     * @param {Array<Object>} weeks
+     * @param {Array<Object>} [mercuryRecords=[]]
+     */
+    mount(weeks, mercuryRecords = []) {
+        if (!Array.isArray(weeks) || weeks.length === 0) {
+            throw new Error('TKAM.PROJECTION: calendarWeeks-taulukko on tyhjä.');
+        }
+
+        this.#destroyObserver();
+        this.weekElements.clear();
+
+        const rootFragment = document.createDocumentFragment();
+        this.toolbarEl = this.#buildToolbar();
+        rootFragment.appendChild(this.toolbarEl);
+
+        this.topSentinel = document.createElement('div');
+        this.topSentinel.className = 'tkam-scroll-sentinel tkam-scroll-sentinel-top';
+        this.topSentinel.setAttribute('aria-hidden', 'true');
+        rootFragment.appendChild(this.topSentinel);
+
+        this.listEl = document.createElement('div');
+        this.listEl.className = 'tkam-multi-week-calendar';
+        for (const weekEntity of weeks) {
+            const section = buildWeekSection(weekEntity, mercuryRecords);
+            this.weekElements.set(weekEntity.meta.weekId, section);
+            this.listEl.appendChild(section);
+        }
+        rootFragment.appendChild(this.listEl);
+
+        this.bottomSentinel = document.createElement('div');
+        this.bottomSentinel.className = 'tkam-scroll-sentinel tkam-scroll-sentinel-bottom';
+        this.bottomSentinel.setAttribute('aria-hidden', 'true');
+        rootFragment.appendChild(this.bottomSentinel);
+
+        this.container.replaceChildren(rootFragment);
+        this.updateScopeBadge(this.dataScope);
+        this.#setupScrollObservers();
+    }
+
+    /**
+     * Lisää aiempia viikkoja näkymän alkuun säilyttäen käyttäjän vierityskohdan ilman hyppäystä.
+     * @param {Array<Object>} newWeeks
+     * @param {Array<Object>} [mercuryRecords=[]]
+     */
+    prependWeeks(newWeeks, mercuryRecords = []) {
+        if (!this.listEl || !Array.isArray(newWeeks) || newWeeks.length === 0) return;
+
+        const anchorEl = this.listEl.querySelector('.tkam-calendar-week-section');
+        const prevTop = anchorEl ? anchorEl.getBoundingClientRect().top : 0;
+
+        const fragment = document.createDocumentFragment();
+        for (const weekEntity of newWeeks) {
+            if (this.weekElements.has(weekEntity.meta.weekId)) continue;
+            const section = buildWeekSection(weekEntity, mercuryRecords);
+            this.weekElements.set(weekEntity.meta.weekId, section);
+            fragment.appendChild(section);
+        }
+
+        this.listEl.prepend(fragment);
+
+        if (anchorEl) {
+            const nextTop = anchorEl.getBoundingClientRect().top;
+            const delta = nextTop - prevTop;
+            if (delta !== 0) {
+                window.scrollBy(0, delta);
+            }
+        }
+    }
+
+    /**
+     * Lisää tulevia viikkoja näkymän loppuun.
+     * @param {Array<Object>} newWeeks
+     * @param {Array<Object>} [mercuryRecords=[]]
+     */
+    appendWeeks(newWeeks, mercuryRecords = []) {
+        if (!this.listEl || !Array.isArray(newWeeks) || newWeeks.length === 0) return;
+
+        const fragment = document.createDocumentFragment();
+        for (const weekEntity of newWeeks) {
+            if (this.weekElements.has(weekEntity.meta.weekId)) continue;
+            const section = buildWeekSection(weekEntity, mercuryRecords);
+            this.weekElements.set(weekEntity.meta.weekId, section);
+            fragment.appendChild(section);
+        }
+
+        this.listEl.appendChild(fragment);
+    }
+
+    /**
+     * Päivittää jo renderöityjen viikkojen datan (esim. kun Miriade-vastaus saapuu)
+     * säilyttäen DOM-rakenteen ja vierityskohdan.
+     * @param {Array<Object>} weeks
+     * @param {Array<Object>} [mercuryRecords=[]]
+     */
+    refreshWeeks(weeks, mercuryRecords = []) {
+        if (!this.listEl || !Array.isArray(weeks)) return;
+
+        for (const weekEntity of weeks) {
+            const existing = this.weekElements.get(weekEntity.meta.weekId);
+            if (!existing) continue;
+            const updated = buildWeekSection(weekEntity, mercuryRecords);
+            existing.replaceWith(updated);
+            this.weekElements.set(weekEntity.meta.weekId, updated);
+        }
+    }
+
+    /**
+     * Vierittää näkymän nykyiseen viikkoon.
+     */
+    scrollToCurrentWeek() {
+        const currentEl = this.listEl?.querySelector('[data-current-week="true"]');
+        if (currentEl) {
+            currentEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    /**
+     * Päivittää dataikkunan tietomerkin työkalupalkissa.
+     * @param {Object|null} scope
+     */
+    updateScopeBadge(scope) {
+        this.dataScope = scope;
+        if (!this.scopeBadgeEl) return;
+        if (!scope) {
+            this.scopeBadgeEl.textContent = 'Miriade-dataikkuna: ei määritelty';
+            return;
+        }
+        this.scopeBadgeEl.textContent = `Dataikkuna: ${formatFiDate(scope.startDate)}–${formatFiDate(scope.endDate)} (${scope.totalWeeks} vko · 7 kohdetta)`;
+    }
+
+    #buildToolbar() {
+        const toolbar = document.createElement('nav');
+        toolbar.className = 'tkam-rolling-toolbar';
+        toolbar.setAttribute('aria-label', 'Rullaavan kalenterin ohjaimet');
+
+        const controls = document.createElement('div');
+        controls.className = 'tkam-rolling-controls';
+
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'tkam-roll-button';
+        prevBtn.textContent = '← Edelliset 4 vko';
+        prevBtn.addEventListener('click', () => this.onRequestPrepend?.(4));
+
+        const todayBtn = document.createElement('button');
+        todayBtn.type = 'button';
+        todayBtn.className = 'tkam-roll-button is-primary';
+        todayBtn.textContent = 'Tämä viikko';
+        todayBtn.addEventListener('click', () => this.scrollToCurrentWeek());
+
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'tkam-roll-button';
+        nextBtn.textContent = 'Seuraavat 4 vko →';
+        nextBtn.addEventListener('click', () => this.onRequestAppend?.(4));
+
+        controls.append(prevBtn, todayBtn, nextBtn);
+
+        this.scopeBadgeEl = document.createElement('span');
+        this.scopeBadgeEl.className = 'tkam-scope-badge';
+
+        toolbar.append(controls, this.scopeBadgeEl);
+        return toolbar;
+    }
+
+    #handleScroll() {
+        if (window.scrollY > 0) {
+            this.hasUserScrolled = true;
+        }
+    }
+
+    #setupScrollObservers() {
+        window.addEventListener('scroll', this.#handleScroll, { passive: true });
+        if (typeof IntersectionObserver !== 'function') return;
+
+        this.observer = new IntersectionObserver(
+            (entries) => {
+                if (this.isUpdating) return;
+                for (const entry of entries) {
+                    if (!entry.isIntersecting) continue;
+                    if (entry.target === this.bottomSentinel) {
+                        this.isUpdating = true;
+                        this.onRequestAppend?.(4);
+                        requestAnimationFrame(() => {
+                            this.isUpdating = false;
+                        });
+                    } else if (entry.target === this.topSentinel && this.hasUserScrolled) {
+                        this.isUpdating = true;
+                        this.onRequestPrepend?.(4);
+                        requestAnimationFrame(() => {
+                            this.isUpdating = false;
+                        });
+                    }
+                }
+            },
+            { rootMargin: '280px 0px', threshold: 0 }
+        );
+
+        if (this.topSentinel) this.observer.observe(this.topSentinel);
+        if (this.bottomSentinel) this.observer.observe(this.bottomSentinel);
+    }
+
+    #destroyObserver() {
+        window.removeEventListener('scroll', this.#handleScroll);
+        if (this.observer) {
+            this.observer.disconnect();
+            this.observer = null;
+        }
+    }
+}
+
+/**
+ * Rakentaa yksittäisen viikkosektion DOM-elementin (viikkonäkymä + SIGNAL + viikkoprojektio).
+ * @param {Object} weekEntity
+ * @param {Array<Object>} [mercuryRecords=[]]
+ * @returns {HTMLElement}
+ */
+export function buildWeekSection(weekEntity, mercuryRecords = []) {
+    validateWeekEntity(weekEntity);
+
+    const weekSection = document.createElement('article');
+    weekSection.className = 'tkam-calendar-week-section';
+    if (weekEntity.meta.isCurrentWeek) {
+        weekSection.classList.add('is-current-week');
+        weekSection.setAttribute('data-current-week', 'true');
+    }
+    if (weekEntity.meta.isInDataScope === false) {
+        weekSection.classList.add('is-out-of-scope');
+    }
+    weekSection.setAttribute('data-week-id', weekEntity.meta.weekId);
+
+    const daysWithScope = weekEntity.days.map((day) => ({
+        ...day,
+        isInDataScope: weekEntity.meta.isInDataScope
+    }));
+
+    renderWeekView(
+        {
+            days: daysWithScope,
+            signal: weekEntity.signal,
+            meta: weekEntity.meta
+        },
+        weekSection
+    );
+
+    const signalContentEl = weekSection.querySelector('.tkam-signal-content');
+    if (!signalContentEl) {
+        throw new Error(`TKAM.PROJECTION: renderWeekView ei tuottanut .tkam-signal-content -elementtiä viikolle ${weekEntity.meta.weekId}.`);
+    }
+
+    const firstDay = weekEntity.days[0].dateString + 'T00:00:00.000Z';
+    const lastDayExclusive = new Date(weekEntity.days[weekEntity.days.length - 1].dateString + 'T00:00:00.000Z');
+    lastDayExclusive.setUTCDate(lastDayExclusive.getUTCDate() + 1);
+    const weekRecords = mercuryRecords.filter((row) => row.timestamp >= firstDay && row.timestamp < lastDayExclusive.toISOString());
+    renderSignalContent({ ...weekEntity.signal, records: weekRecords }, signalContentEl);
+
+    const projectionSection = document.createElement('section');
+    projectionSection.className = 'tkam-weekly-projection-section';
+    renderProjectionView(weekEntity.weeklyProjection, projectionSection, weekEntity.meta);
+    weekSection.appendChild(projectionSection);
+
+    return weekSection;
+}
+
+/**
+ * Renderöi koko moniviikkokalenterin DOM-rakenteeseen yhtenäisenä näkymänä (taaksepäin yhteensopiva).
+ *
  * @param {Array<Object>} calendarWeeks - Kalenteriviikkoentiteettien taulukko
- * @param {Array<Object>} mercuryRecords - Valinnaiset normalisoidut Merkuriusnäytteet, viikkokohtaisesti rajattavaksi
- * @throws {Error} Jos syötedata on virheellinen, tyhjä tai sisältää päällekkäisiä tunnisteita
+ * @param {Array<Object>} mercuryRecords - Valinnaiset normalisoidut Merkuriusnäytteet
  */
 export function renderCalendarView(calendarWeeks, mercuryRecords = []) {
-    // =========================================================================
-    // 1. PERUSVALIDOINTI JA RAKENTEEN TARKISTUS
-    // =========================================================================
     if (!Array.isArray(calendarWeeks)) {
         throw new Error('TKAM.PROJECTION: calendarWeeks ei ole taulukko.');
     }
@@ -64,7 +325,6 @@ export function renderCalendarView(calendarWeeks, mercuryRecords = []) {
         throw new Error('TKAM.PROJECTION: calendarWeeks-taulukko on tyhjä. Kalenteria ei voida muodostaa.');
     }
 
-    // Tarkistetaan viikkojen yksilöllisyys (weekId-päällekkäisyydet) ennen DOM-muutoksia
     const seenWeekIds = new Set();
     for (const weekEntity of calendarWeeks) {
         validateWeekEntity(weekEntity);
@@ -75,12 +335,9 @@ export function renderCalendarView(calendarWeeks, mercuryRecords = []) {
         seenWeekIds.add(wId);
     }
 
-    // =========================================================================
-    // 2. JUURISÄILIÖN SELVITYS TAI LUONTI (Ilman olemassa olevan tyhjennystä)
-    // =========================================================================
     let container = document.getElementById('week-view-container') || document.querySelector('.tkam-projection-root');
     let isNewContainer = false;
-    
+
     if (!container) {
         container = document.createElement('section');
         container.id = 'week-view-container';
@@ -88,67 +345,27 @@ export function renderCalendarView(calendarWeeks, mercuryRecords = []) {
         isNewContainer = true;
     }
 
-    // =========================================================================
-    // 3. VÄLIAIKAINEN WRAPPER JA VIIKKOJEN RENDERÖINTI MUISTISSA
-    // =========================================================================
     const calendarWrapper = document.createElement('div');
     calendarWrapper.className = 'tkam-multi-week-calendar';
 
     for (const weekEntity of calendarWeeks) {
-        // Luodaan yksittäiselle viikolle oma erillinen visuaalinen säiliö
-        const weekSection = document.createElement('article');
-        weekSection.className = 'tkam-calendar-week-section';
-        weekSection.setAttribute('data-week-id', weekEntity.meta.weekId);
-
-        // A. Renderöidään viikon runko (otsake, päivät, SIGNAL-pohja) kohdesäiliöön
-        renderWeekView({
-            days: weekEntity.days,
-            signal: weekEntity.signal,
-            meta: weekEntity.meta
-        }, weekSection);
-
-        // B. Pakollinen SIGNAL-sisällön tarkistus ja renderöinti
-        const signalContentEl = weekSection.querySelector('.tkam-signal-content');
-        if (!signalContentEl) {
-            throw new Error(`TKAM.PROJECTION: renderWeekView ei tuottanut .tkam-signal-content -elementtiä viikolle ${weekEntity.meta.weekId}.`);
-        }
-        const firstDay = weekEntity.days[0].dateString + 'T00:00:00.000Z';
-        const lastDayExclusive = new Date(weekEntity.days[weekEntity.days.length - 1].dateString + 'T00:00:00.000Z');
-        lastDayExclusive.setUTCDate(lastDayExclusive.getUTCDate() + 1);
-        const weekRecords = mercuryRecords.filter((row) => row.timestamp >= firstDay && row.timestamp < lastDayExclusive.toISOString());
-        renderSignalContent({ ...weekEntity.signal, records: weekRecords }, signalContentEl);
-
-        // C. WEEKLY PROJECTION -OSIO
-        const projectionSection = document.createElement('section');
-        projectionSection.className = 'tkam-weekly-projection-section';
-        
-        renderProjectionView(weekEntity.weeklyProjection, projectionSection);
-        weekSection.appendChild(projectionSection);
-
-        // Lisätään valmis viikko osaksi väliaikaista käärettä
-        calendarWrapper.appendChild(weekSection);
+        calendarWrapper.appendChild(buildWeekSection(weekEntity, mercuryRecords));
     }
 
-    // =========================================================================
-    // 4. TURVALLINEN LOPULLINEN KIINNITYS
-    // =========================================================================
-    // Vasta kun kaikki viikot on renderöity onnistuneesti, suoritetaan kiinnitys.
-    if (isNewContainer === false) {
-        // Jos juurisäiliö oli olemassa, korvataan sen vanha sisältö atomisesti yhdellä operaatiolla
+    if (!isNewContainer) {
         container.replaceChildren(calendarWrapper);
     } else {
-        // Jos juurisäiliö oli uusi, liitetään ensin wrapper säiliön sisään ja vasta sitten säiliö dokumenttiin
         container.appendChild(calendarWrapper);
         document.body.appendChild(container);
     }
 }
 
-/**
- * Validoi yksittäisen viikkoentiteetin rakenteen ja tunnisteen ennen renderöintiä.
- * 
- * @param {Object} weekEntity - Tarkistettava viikkoentiteetti
- * @throws {Error} Jos viikkorakenne tai weekId on virheellinen
- */
+function formatFiDate(isoDate) {
+    if (!isoDate || typeof isoDate !== 'string') return '';
+    const [y, m, d] = isoDate.split('-');
+    return `${d}.${m}.${y}`;
+}
+
 function validateWeekEntity(weekEntity) {
     if (!weekEntity || typeof weekEntity !== 'object') {
         throw new Error('TKAM.PROJECTION: Viikkoentiteetti puuttuu tai ei ole olio.');

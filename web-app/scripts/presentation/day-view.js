@@ -22,7 +22,10 @@
  */
 export function renderDayView(dayItem, index, targetContainer) {
     const card = document.createElement('article');
-    card.className = `tkam-day-position tkam-day-${index + 1}`;
+    card.className = `tkam-day-position tkam-day-${index + 1}${dayItem.isToday ? ' is-today' : ''}`;
+    if (dayItem.isToday) {
+        card.setAttribute('aria-current', 'date');
+    }
 
     const header = document.createElement('header');
     header.className = 'tkam-day-card-header';
@@ -42,7 +45,7 @@ export function renderDayView(dayItem, index, targetContainer) {
     else {
         const empty = document.createElement('span');
         empty.className = 'moon-day-empty';
-        empty.textContent = 'Kuun näyte puuttuu';
+        empty.textContent = dayItem.isInDataScope === false ? 'Dataikkunan ulkopuolella' : 'Kuun näyte puuttuu';
         content.appendChild(empty);
     }
 

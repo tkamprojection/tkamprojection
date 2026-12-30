@@ -38,6 +38,178 @@
 import { parseISODate, formatISODate } from '../../core/dates.js';
 import { getISOWeekInfo } from '../../core/iso-week.js';
 
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const MS_PER_WEEK = 7 * MS_PER_DAY;
+
+/**
+ * Rullaava viikkokalenteriolio, joka voi laajentua rajattomasti taaksepäin ja eteenpäin
+ * säilyttäen samalla tiedon siitä, mitkä viikot osuvat Miriade-dataikkunan sisään.
+ */
+export class RollingCalendar {
+    /**
+     * @param {Object} [options]
+     * @param {Date} [options.anchorDate=new Date()]
+     * @param {number} [options.initialWeeksBefore=2]
+     * @param {number} [options.initialWeeksAfter=2]
+     * @param {Object|null} [options.dataScope=null]
+     */
+    constructor({
+        anchorDate = new Date(),
+        initialWeeksBefore = 2,
+        initialWeeksAfter = 2,
+        dataScope = null
+    } = {}) {
+        if (!Number.isInteger(initialWeeksBefore) || initialWeeksBefore < 0 || !Number.isInteger(initialWeeksAfter) || initialWeeksAfter < 0) {
+            throw new RangeError('TKAM.PROJECTION: initialWeeksBefore ja initialWeeksAfter on oltava ei-negatiivisia kokonaislukuja.');
+        }
+
+        const anchorWeek = getISOWeekInfo(anchorDate);
+        this.anchorDate = new Date(anchorDate.getTime());
+        this.todayString = formatISODate(anchorDate);
+        this.currentWeekId = anchorWeek.weekId;
+        this.dataScope = dataScope;
+
+        const anchorMonday = parseISODate(anchorWeek.startDate);
+        const startMonday = new Date(anchorMonday.getTime() - initialWeeksBefore * MS_PER_WEEK);
+        const totalInitialWeeks = initialWeeksBefore + 1 + initialWeeksAfter;
+
+        this.weeks = [];
+        for (let i = 0; i < totalInitialWeeks; i++) {
+            const monday = new Date(startMonday.getTime() + i * MS_PER_WEEK);
+            this.weeks.push(this.buildWeekEntity(monday));
+        }
+
+        this.earliestMonday = startMonday;
+        this.latestMonday = new Date(startMonday.getTime() + (totalInitialWeeks - 1) * MS_PER_WEEK);
+    }
+
+    /**
+     * Tarkistaa, osuuko viikko määriteltyyn Miriade-dataikkunaan.
+     * @param {{startDate: string, endDate: string}} weekInfo
+     * @returns {boolean}
+     */
+    isWeekInScope(weekInfo) {
+        if (!this.dataScope || !this.dataScope.startDate || !this.dataScope.endDate) {
+            return false;
+        }
+        return weekInfo.endDate >= this.dataScope.startDate && weekInfo.startDate <= this.dataScope.endDate;
+    }
+
+    /**
+     * Muodostaa yhden täyden ISO-viikon (maanantai–sunnuntai) entiteetin.
+     * @param {Date} mondayDate
+     * @returns {Object}
+     */
+    buildWeekEntity(mondayDate) {
+        const weekInfo = getISOWeekInfo(mondayDate);
+        const weekStart = parseISODate(weekInfo.startDate);
+        const weekDays = [];
+
+        for (let offset = 0; offset < 7; offset++) {
+            const dayDate = new Date(weekStart.getTime() + offset * MS_PER_DAY);
+            const dateStr = formatISODate(dayDate);
+            weekDays.push({
+                dateString: dateStr,
+                dateObject: dayDate,
+                isWithinRange: true,
+                isToday: dateStr === this.todayString,
+                mercuryEvents: []
+            });
+        }
+
+        return {
+            meta: {
+                year: weekInfo.year,
+                week: weekInfo.week,
+                weekId: weekInfo.weekId,
+                startDate: weekInfo.startDate,
+                endDate: weekInfo.endDate,
+                isPartialFirst: false,
+                isPartialLast: false,
+                isCurrentWeek: weekInfo.weekId === this.currentWeekId,
+                isInDataScope: this.isWeekInScope(weekInfo)
+            },
+            days: weekDays,
+            signal: {
+                type: 'SIGNAL',
+                identifier: `signal-${weekInfo.weekId}`,
+                label: 'SIGNAL',
+                observations: []
+            },
+            weeklyProjection: {
+                type: 'WEEKLY_PROJECTION',
+                identifier: `projection-${weekInfo.weekId}`,
+                label: 'WEEKLY PROJECTION',
+                summaryData: null,
+                bodies: {}
+            }
+        };
+    }
+
+    /**
+     * Rullaa kalenteria taaksepäin lisäämällä `count` edeltävää viikkoa.
+     * @param {number} [count=4]
+     * @returns {Array<Object>} Lisätyt viikot aikajärjestyksessä
+     */
+    prependWeeks(count = 4) {
+        if (!Number.isInteger(count) || count <= 0) {
+            throw new RangeError('TKAM.PROJECTION: prependWeeks vaatii positiivisen kokonaisluvun.');
+        }
+
+        const newWeeks = [];
+        for (let i = count; i >= 1; i--) {
+            const monday = new Date(this.earliestMonday.getTime() - i * MS_PER_WEEK);
+            newWeeks.push(this.buildWeekEntity(monday));
+        }
+
+        this.earliestMonday = new Date(this.earliestMonday.getTime() - count * MS_PER_WEEK);
+        this.weeks = [...newWeeks, ...this.weeks];
+        return newWeeks;
+    }
+
+    /**
+     * Rullaa kalenteria eteenpäin lisäämällä `count` seuraavaa viikkoa.
+     * @param {number} [count=4]
+     * @returns {Array<Object>} Lisätyt viikot aikajärjestyksessä
+     */
+    appendWeeks(count = 4) {
+        if (!Number.isInteger(count) || count <= 0) {
+            throw new RangeError('TKAM.PROJECTION: appendWeeks vaatii positiivisen kokonaisluvun.');
+        }
+
+        const newWeeks = [];
+        for (let i = 1; i <= count; i++) {
+            const monday = new Date(this.latestMonday.getTime() + i * MS_PER_WEEK);
+            newWeeks.push(this.buildWeekEntity(monday));
+        }
+
+        this.latestMonday = new Date(this.latestMonday.getTime() + count * MS_PER_WEEK);
+        this.weeks = [...this.weeks, ...newWeeks];
+        return newWeeks;
+    }
+
+    /**
+     * Päivittää dataikkunan ja kaikkien olemassa olevien viikkojen `isInDataScope`-lipun.
+     * @param {Object|null} dataScope
+     */
+    setDataScope(dataScope) {
+        this.dataScope = dataScope;
+        for (const week of this.weeks) {
+            week.meta.isInDataScope = this.isWeekInScope({
+                startDate: week.meta.startDate ?? week.days[0].dateString,
+                endDate: week.meta.endDate ?? week.days[week.days.length - 1].dateString
+            });
+        }
+    }
+
+    /**
+     * @returns {Array<Object>}
+     */
+    getWeeks() {
+        return this.weeks;
+    }
+}
+
 /**
  * Generoi moniviikkokalenterin annetun aloitus- ja päättymispäivän välille.
  * 

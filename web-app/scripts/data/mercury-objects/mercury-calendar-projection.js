@@ -3,22 +3,19 @@
  * @description TKAM.PROJECTION / Kokhav Tzevaot - Merkuriuksen kalenteriprojektio (Data Layer)
  */
 
-import { CalendarProjection } from "../calendar-objects/calendar-projection.js";
+import { CalendarProjection, FULL_MIRIADE_METRICS } from "../calendar-objects/calendar-projection.js";
 import { getMercuryWeekSummary } from "./mercury-phase-model.js";
 
-const MERCURY_METRICS = [
-    ["longitude", "Pituusaste", "°"],
-    ["latitude", "Leveysaste", "°"],
-    ["distanceAu", "Etäisyys", "AU"],
-    ["apparentMagnitude", "Näennäinen kirkkaus", "mag"],
-    ["phaseAngleDegrees", "Vaihekulma", "°"],
-    ["solarElongationDegrees", "Aurinkoetäisyys", "°"],
-    ["longitudeMotionArcsecPerMinute", "Pituusastenopeus", "arcsec/min"],
-    ["latitudeMotionArcsecPerMinute", "Leveysastenopeus", "arcsec/min"],
-    ["radialVelocityKmPerSecond", "Säteisnopeus", "km/s"]
-];
-
 export class MercuryCalendarProjection extends CalendarProjection {
+    constructor() {
+        super({
+            bodyId: "mercury",
+            displayNameFi: "Merkurius",
+            hebrewName: "Kokhav Tzevaot",
+            category: "inner-planet",
+            metrics: FULL_MIRIADE_METRICS
+        });
+    }
     buildEvents(phaseData) {
         const events = [];
         for (const point of phaseData.stationPoints) {
@@ -72,11 +69,26 @@ export class MercuryCalendarProjection extends CalendarProjection {
             week.signal.stationPoints = stationPoints;
             week.signal.hasEvent = eventPhases.length > 0 || stationPoints.length > 0;
             week.signal.eventRecords = weekRecords;
+            const metrics = this.summarizeMetrics(weekRecords, FULL_MIRIADE_METRICS);
             week.weeklyProjection.summaryData = {
                 source: "IMCCE Miriade",
                 phase: summary,
-                metrics: this.summarizeMetrics(weekRecords, MERCURY_METRICS),
+                metrics,
                 sampleCount: weekRecords.length
+            };
+            if (!week.weeklyProjection.bodies) {
+                week.weeklyProjection.bodies = {};
+            }
+            week.weeklyProjection.bodies.mercury = {
+                bodyId: this.bodyId,
+                displayNameFi: this.displayNameFi,
+                hebrewName: this.hebrewName,
+                category: this.category,
+                source: "IMCCE Miriade",
+                sampleCount: weekRecords.length,
+                motion: summary.finalPhase?.phaseType ?? this.summarizeMotionDirection(weekRecords),
+                phaseSummary: summary,
+                metrics
             };
 
             for (const day of week.days) {

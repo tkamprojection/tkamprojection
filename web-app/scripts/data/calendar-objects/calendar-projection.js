@@ -6,7 +6,45 @@
  * ephemeridiaineistoihin (kuten Kuu ja Merkurius).
  */
 
+export const FULL_MIRIADE_METRICS = Object.freeze([
+    ["longitude", "Pituusaste", "°"],
+    ["latitude", "Leveysaste", "°"],
+    ["distanceAu", "Etäisyys", "AU"],
+    ["apparentMagnitude", "Näennäinen kirkkaus", "mag"],
+    ["phaseAngleDegrees", "Vaihekulma", "°"],
+    ["solarElongationDegrees", "Aurinkoetäisyys", "°"],
+    ["longitudeMotionArcsecPerMinute", "Pituusastenopeus", "arcsec/min"],
+    ["latitudeMotionArcsecPerMinute", "Leveysastenopeus", "arcsec/min"],
+    ["radialVelocityKmPerSecond", "Säteisnopeus", "km/s"]
+]);
+
+export const SOLAR_MIRIADE_METRICS = Object.freeze([
+    ["longitude", "Pituusaste", "°"],
+    ["latitude", "Leveysaste", "°"],
+    ["distanceAu", "Etäisyys", "AU"],
+    ["apparentMagnitude", "Näennäinen kirkkaus", "mag"],
+    ["longitudeMotionArcsecPerMinute", "Pituusastenopeus", "arcsec/min"],
+    ["latitudeMotionArcsecPerMinute", "Leveysastenopeus", "arcsec/min"],
+    ["radialVelocityKmPerSecond", "Säteisnopeus", "km/s"]
+]);
+
 export class CalendarProjection {
+    /**
+     * @param {Object} [config]
+     * @param {string} [config.bodyId]
+     * @param {string} [config.displayNameFi]
+     * @param {string} [config.hebrewName]
+     * @param {string} [config.category]
+     * @param {Array<[string, string, string]>} [config.metrics]
+     */
+    constructor(config = {}) {
+        this.bodyId = config.bodyId ?? "body";
+        this.displayNameFi = config.displayNameFi ?? "Kohde";
+        this.hebrewName = config.hebrewName ?? "";
+        this.category = config.category ?? "planet";
+        this.metrics = config.metrics ?? FULL_MIRIADE_METRICS;
+    }
+
     /**
      * Valitsee kullekin päivälle lähimmän havainnon halutulta UTC-tunnilta (oletus 12:00 UTC)
      * ja kiinnittää sen päiväoliolle määriteltyyn kenttään.
@@ -85,6 +123,77 @@ export class CalendarProjection {
     }
 
     /**
+     * Arvioi viikon liikesuunnan pituusastenopeuden (tai pituusasteen muutoksen) perusteella.
+     * @param {Array<Object>} weekRecords
+     * @returns {"DIRECT"|"RETROGRADE"|"STATIONARY"|"UNKNOWN"}
+     */
+    summarizeMotionDirection(weekRecords) {
+        if (!weekRecords.length) return "UNKNOWN";
+        const motionValues = weekRecords
+            .map((row) => row.longitudeMotionArcsecPerMinute)
+            .filter(Number.isFinite);
+
+        if (motionValues.length) {
+            const hasPositive = motionValues.some((v) => v > 0.001);
+            const hasNegative = motionValues.some((v) => v < -0.001);
+            if (hasPositive && hasNegative) return "STATIONARY";
+            if (hasNegative) return "RETROGRADE";
+            if (hasPositive) return "DIRECT";
+            return "STATIONARY";
+        }
+
+        if (weekRecords.length >= 2) {
+            const delta = wrappedDelta(weekRecords[0].longitude, weekRecords[weekRecords.length - 1].longitude);
+            if (delta > 0.001) return "DIRECT";
+            if (delta < -0.001) return "RETROGRADE";
+            return "STATIONARY";
+        }
+        return "UNKNOWN";
+    }
+
+    /**
+     * Rakentaa yhtenäisen viikkoprojektion yhdelle taivaankappaleelle ja liittää sen
+     * `week.weeklyProjection.bodies[this.bodyId]`-kenttään.
+     *
+     * @param {Array<Object>} weeks
+     * @param {Array<Object>} records
+     * @param {Object} [extraFieldsFn] Valinnainen funktio (week, weekRecords) => Object
+     * @returns {Array<Object>}
+     */
+    buildWeeklyBodyProjections(weeks, records, extraFieldsFn = null) {
+        if (!Array.isArray(weeks) || !Array.isArray(records)) {
+            throw new TypeError("TKAM.PROJECTION: Viikkoprojektio vaatii weeks- ja records-taulukot.");
+        }
+
+        for (const week of weeks) {
+            const { startMs, endMs } = this.getWeekTimeRange(week);
+            const weekRecords = this.filterRecordsInRange(records, startMs, endMs);
+
+            if (!week.weeklyProjection.bodies) {
+                week.weeklyProjection.bodies = {};
+            }
+
+            const motion = this.summarizeMotionDirection(weekRecords);
+            const metrics = this.summarizeMetrics(weekRecords, this.metrics);
+            const extra = typeof extraFieldsFn === "function" ? extraFieldsFn(week, weekRecords) : {};
+
+            week.weeklyProjection.bodies[this.bodyId] = {
+                bodyId: this.bodyId,
+                displayNameFi: this.displayNameFi,
+                hebrewName: this.hebrewName,
+                category: this.category,
+                source: "IMCCE Miriade",
+                sampleCount: weekRecords.length,
+                motion,
+                metrics,
+                ...extra
+            };
+        }
+
+        return weeks;
+    }
+
+    /**
      * Laskee viikkokohtaiset tilastot määritellyille mittareille.
      * @param {Array<Object>} weekRecords
      * @param {Array<[string, string, string]>} metrics
@@ -103,6 +212,7 @@ export class CalendarProjection {
                 key,
                 label,
                 unit,
+                count: values.length,
                 first,
                 last,
                 change,

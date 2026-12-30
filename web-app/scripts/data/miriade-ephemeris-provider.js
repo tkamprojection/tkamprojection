@@ -18,11 +18,72 @@
  *   kohdekohtaiset kentät ja validoinnit (esim. Auringolla ei ole Phase/Elong.-kenttiä).
  */
 
-export const DEFAULT_COVERAGE_START = "2026-11-29T00:00:00.000";
-export const DEFAULT_COVERAGE_END = "2027-11-28T18:00:00.000";
-export const DEFAULT_RECORD_COUNT = 1460;
+import { formatISODate, parseISODate } from "../core/dates.js";
+import { getISOWeekInfo } from "../core/iso-week.js";
+
+export const DEFAULT_SCOPE_WEEKS_BEFORE = 4;
+export const DEFAULT_SCOPE_WEEKS_AFTER = 4;
 export const DEFAULT_SAMPLING_HOURS = 6;
 export const MIRIADE_API_URL = "https://ssp.imcce.fr/webservices/miriade/api/ephemcc.php";
+
+/**
+ * Muodostaa rullaavan kalenterin kanssa yhteensopivan, resurssitehokkaan
+ * Miriade-hakuvälin (oletuksena ±4 ISO-viikkoa nykyisen viikon ympärillä = 9 viikkoa = 252 näytettä / kohde).
+ *
+ * @param {Object} [options]
+ * @param {Date} [options.anchorDate=new Date()]
+ * @param {number} [options.weeksBefore=4]
+ * @param {number} [options.weeksAfter=4]
+ * @param {number} [options.samplingIntervalHours=6]
+ * @returns {{anchorDate: string, startDate: string, endDate: string, coverageStart: string, coverageEnd: string, weeksBefore: number, weeksAfter: number, totalWeeks: number, totalDays: number, samplingIntervalHours: number, expectedRecordCount: number}}
+ */
+export function createEphemerisScope({
+    anchorDate = new Date(),
+    weeksBefore = DEFAULT_SCOPE_WEEKS_BEFORE,
+    weeksAfter = DEFAULT_SCOPE_WEEKS_AFTER,
+    samplingIntervalHours = DEFAULT_SAMPLING_HOURS
+} = {}) {
+    if (!Number.isInteger(weeksBefore) || weeksBefore < 0 || !Number.isInteger(weeksAfter) || weeksAfter < 0) {
+        throw new RangeError("TKAM.PROJECTION: weeksBefore ja weeksAfter on oltava ei-negatiivisia kokonaislukuja.");
+    }
+    if (!Number.isInteger(samplingIntervalHours) || samplingIntervalHours <= 0 || 24 % samplingIntervalHours !== 0) {
+        throw new RangeError("TKAM.PROJECTION: samplingIntervalHours on oltava 24:n jakaja.");
+    }
+
+    const anchorWeek = getISOWeekInfo(anchorDate);
+    const startDateObj = parseISODate(anchorWeek.startDate);
+    startDateObj.setUTCDate(startDateObj.getUTCDate() - weeksBefore * 7);
+
+    const endDateObj = parseISODate(anchorWeek.endDate);
+    endDateObj.setUTCDate(endDateObj.getUTCDate() + weeksAfter * 7);
+
+    const startDate = formatISODate(startDateObj);
+    const endDate = formatISODate(endDateObj);
+    const totalWeeks = weeksBefore + 1 + weeksAfter;
+    const totalDays = totalWeeks * 7;
+    const samplesPerDay = 24 / samplingIntervalHours;
+    const expectedRecordCount = totalDays * samplesPerDay;
+    const lastHour = String(24 - samplingIntervalHours).padStart(2, "0");
+
+    return Object.freeze({
+        anchorDate: formatISODate(anchorDate),
+        startDate,
+        endDate,
+        coverageStart: `${startDate}T00:00:00.000`,
+        coverageEnd: `${endDate}T${lastHour}:00:00.000`,
+        weeksBefore,
+        weeksAfter,
+        totalWeeks,
+        totalDays,
+        samplingIntervalHours,
+        expectedRecordCount
+    });
+}
+
+export const DEFAULT_EPHEMERIS_SCOPE = createEphemerisScope();
+export const DEFAULT_COVERAGE_START = DEFAULT_EPHEMERIS_SCOPE.coverageStart;
+export const DEFAULT_COVERAGE_END = DEFAULT_EPHEMERIS_SCOPE.coverageEnd;
+export const DEFAULT_RECORD_COUNT = DEFAULT_EPHEMERIS_SCOPE.expectedRecordCount;
 
 export class MiriadeEphemerisProvider {
     #cachedDataset = null;

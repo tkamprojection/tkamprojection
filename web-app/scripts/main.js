@@ -1,83 +1,155 @@
-import { generateMultiWeekCalendar } from './data/calendar-objects/calendar-period.js';
-import { renderCalendarView } from './presentation/calendar-view.js';
-import { loadEphemerisData, saveEphemerisJsonToDevice } from './data/mercury-objects/mercury-ephemeris.js';
-import { buildMercuryCalendarData } from './data/mercury-objects/mercury-calendar-projection.js';
+import { RollingCalendar } from './data/calendar-objects/calendar-period.js';
+import { DEFAULT_EPHEMERIS_SCOPE } from './data/miriade-ephemeris-provider.js';
+import { RollingCalendarView } from './presentation/calendar-view.js';
+import { mercuryEphemerisProvider } from './data/mercury-objects/mercury-ephemeris.js';
+import { mercuryCalendarProjection } from './data/mercury-objects/mercury-calendar-projection.js';
 import { analyzeMercuryPhases } from './data/mercury-objects/mercury-phase-model.js';
-import { loadMoonEphemerisData, saveMoonJsonToDevice } from './data/moon-objects/moon-ephemeris.js';
+import { moonEphemerisProvider } from './data/moon-objects/moon-ephemeris.js';
 import { deriveMoonPhaseRecords } from './data/moon-objects/moon-phase-model.js';
-import { buildMoonCalendarData } from './data/moon-objects/moon-calendar-projection.js';
+import { moonCalendarProjection } from './data/moon-objects/moon-calendar-projection.js';
+import { sunEphemerisProvider } from './data/sun-objects/sun-ephemeris.js';
+import { sunCalendarProjection } from './data/sun-objects/sun-calendar-projection.js';
+import { venusEphemerisProvider } from './data/venus-objects/venus-ephemeris.js';
+import { venusCalendarProjection } from './data/venus-objects/venus-calendar-projection.js';
+import { marsEphemerisProvider } from './data/mars-objects/mars-ephemeris.js';
+import { marsCalendarProjection } from './data/mars-objects/mars-calendar-projection.js';
+import { jupiterEphemerisProvider } from './data/jupiter-objects/jupiter-ephemeris.js';
+import { jupiterCalendarProjection } from './data/jupiter-objects/jupiter-calendar-projection.js';
+import { saturnEphemerisProvider } from './data/saturn-objects/saturn-ephemeris.js';
+import { saturnCalendarProjection } from './data/saturn-objects/saturn-calendar-projection.js';
 import { renderMoonPhaseView } from './presentation/moon-phase-view.js';
 
-const START = '2026-11-29';
-const END = '2027-03-23';
-const state = { weeks: [], mercuryRecords: [], phaseData: null, moonRecords: [], moonPhaseRecords: [] };
+const CHALDEAN_BODIES = [
+    { id: 'moon', title: 'KUU · Levanah Tzevaot', provider: moonEphemerisProvider, projection: moonCalendarProjection },
+    { id: 'mercury', title: 'MERKURIUS · Kokhav Tzevaot', provider: mercuryEphemerisProvider, projection: mercuryCalendarProjection },
+    { id: 'venus', title: 'VENUS · Nogah Tzevaot', provider: venusEphemerisProvider, projection: venusCalendarProjection },
+    { id: 'sun', title: 'AURINKO · Chamah Tzevaot', provider: sunEphemerisProvider, projection: sunCalendarProjection },
+    { id: 'mars', title: 'MARS · Ma\'adim Tzevaot', provider: marsEphemerisProvider, projection: marsCalendarProjection },
+    { id: 'jupiter', title: 'JUPITER · Tzedek Tzevaot', provider: jupiterEphemerisProvider, projection: jupiterCalendarProjection },
+    { id: 'saturn', title: 'SATURNUS · Shabtai Tzevaot', provider: saturnEphemerisProvider, projection: saturnCalendarProjection }
+];
 
-function renderCalendar() {
-    const weeks = generateMultiWeekCalendar(START, END, []);
-    if (state.moonPhaseRecords.length) buildMoonCalendarData(weeks, state.moonPhaseRecords);
-    if (state.phaseData) buildMercuryCalendarData(weeks, state.phaseData, state.mercuryRecords);
-    state.weeks = weeks;
-    renderCalendarView(weeks, state.mercuryRecords);
+const state = {
+    rollingCalendar: null,
+    rollingView: null,
+    mercuryRecords: [],
+    mercuryPhaseData: null,
+    moonPhaseRecords: [],
+    recordsByBody: {}
+};
+
+function projectWeeks(weeks) {
+    if (!Array.isArray(weeks) || weeks.length === 0) return;
+    if (state.moonPhaseRecords.length) {
+        moonCalendarProjection.buildCalendarData(weeks, state.moonPhaseRecords);
+    }
+    if (state.mercuryPhaseData && state.mercuryRecords.length) {
+        mercuryCalendarProjection.buildCalendarData(weeks, state.mercuryPhaseData, state.mercuryRecords);
+    }
+    for (const body of CHALDEAN_BODIES) {
+        if (body.id === 'moon' || body.id === 'mercury') continue;
+        const records = state.recordsByBody[body.id];
+        if (records?.length) {
+            body.projection.buildCalendarData(weeks, records);
+        }
+    }
 }
 
-function updateStatus(id, title, message, tone = 'loading', details = []) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.className = `debug-status debug-${id.includes('moon') ? 'moon' : 'mercury'} is-${tone}`;
+function updateBodyStatus(bodyId, title, message, tone = 'loading', details = [], onDownload = null) {
+    const container = document.getElementById('miriade-bodies-status');
+    if (!container) return null;
+
+    const elId = `miriade-status-${bodyId}`;
+    let el = document.getElementById(elId);
+    if (!el) {
+        el = document.createElement('div');
+        el.id = elId;
+        container.appendChild(el);
+    }
+
+    el.className = `debug-status debug-${bodyId} is-${tone}`;
     el.replaceChildren();
-    const heading = document.createElement('strong'); heading.textContent = `${title} `; el.appendChild(heading);
-    const text = document.createElement('span'); text.textContent = message; el.appendChild(text);
+
+    const heading = document.createElement('strong');
+    heading.textContent = `${title} `;
+    el.appendChild(heading);
+
+    const text = document.createElement('span');
+    text.textContent = message;
+    el.appendChild(text);
+
     if (details.length) {
         const list = document.createElement('ul');
-        for (const detail of details) { const item = document.createElement('li'); item.textContent = detail; list.appendChild(item); }
+        for (const detail of details) {
+            const item = document.createElement('li');
+            item.textContent = detail;
+            list.appendChild(item);
+        }
         el.appendChild(list);
     }
+
+    if (typeof onDownload === 'function') {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Tallenna JSON';
+        button.addEventListener('click', onDownload);
+        el.appendChild(button);
+    }
+
     return el;
 }
 
-async function loadMercury() {
-    updateStatus('miriade-test-status', 'MERKURIUS', 'Haetaan Miriade-ephemeridiä ja tunnistetaan vaiheita…');
+async function loadBody(body) {
+    updateBodyStatus(body.id, body.title, 'Haetaan Miriade-ephemeridiä…', 'loading');
     try {
-        const dataset = await loadEphemerisData();
-        if (!dataset?.records?.length) throw new Error('Merkuriuksen näytteitä ei saatu.');
-        state.mercuryRecords = dataset.records;
-        state.phaseData = analyzeMercuryPhases(dataset.records);
-        renderCalendar();
-        const status = updateStatus('miriade-test-status', 'MERKURIUS · Miriade', `${dataset.records.length} näytettä ladattu.`, 'success', [
-            `Kattavuus: ${state.phaseData.metadata.coverageStart} – ${state.phaseData.metadata.coverageEnd}`,
-            `Station-pisteitä: ${state.phaseData.stationPoints.length}; vaiheita: ${state.phaseData.phases.length}`,
-            'SIGNAL nostaa vaihe- ja station-viikot; tavallisen viikon pituusaste ei vie kalenteritilaa.'
-        ]);
-        const button = document.createElement('button'); button.type = 'button'; button.textContent = 'Tallenna Merkuriuksen JSON';
-        button.addEventListener('click', () => saveEphemerisJsonToDevice()); status?.appendChild(button);
+        const dataset = await body.provider.loadData();
+        if (!dataset?.records?.length) {
+            throw new Error(`Kohteen ${body.title} näytteitä ei saatu.`);
+        }
+
+        const records = dataset.records;
+        state.recordsByBody[body.id] = records;
+
+        if (body.id === 'moon') {
+            state.moonPhaseRecords = deriveMoonPhaseRecords(records);
+            const debugTarget = document.getElementById('moon-phase-debug-view');
+            if (debugTarget) renderMoonPhaseView(debugTarget, state.moonPhaseRecords);
+        } else if (body.id === 'mercury') {
+            state.mercuryRecords = records;
+            state.mercuryPhaseData = analyzeMercuryPhases(records);
+        }
+
+        if (state.rollingCalendar && state.rollingView) {
+            const weeks = state.rollingCalendar.getWeeks();
+            projectWeeks(weeks);
+            state.rollingView.refreshWeeks(weeks, state.mercuryRecords);
+        }
+
+        const details = [
+            `Aikaväli: ${records[0].timestamp.slice(0, 10)} – ${records.at(-1).timestamp.slice(0, 10)}`
+        ];
+        if (body.id === 'mercury' && state.mercuryPhaseData) {
+            details.push(`Station-pisteitä: ${state.mercuryPhaseData.stationPoints.length}; vaiheita: ${state.mercuryPhaseData.phases.length}`);
+        } else if (body.id === 'moon') {
+            details.push('Päiväsolun edustava näyte on lähin havainto klo 12.00 UTC.');
+        }
+
+        updateBodyStatus(
+            body.id,
+            body.title,
+            `${records.length} näytettä ladattu.`,
+            'success',
+            details,
+            () => body.provider.saveJsonToDevice()
+        );
     } catch (error) {
-        console.error('Mercury ephemeris failed:', error);
-        updateStatus('miriade-test-status', 'MERKURIUS · virhe', error.message, 'error');
+        console.error(`${body.id} ephemeris failed:`, error);
+        updateBodyStatus(body.id, `${body.title} · virhe`, error.message, 'error');
     }
 }
 
-async function loadMoon() {
-    updateStatus('miriade-moon-test-status', 'KUU', 'Haetaan Miriade-ephemeridiä…');
-    try {
-        const dataset = await loadMoonEphemerisData();
-        if (!dataset?.records?.length) throw new Error('Kuun näytteitä ei saatu.');
-        state.moonRecords = dataset.records;
-        state.moonPhaseRecords = deriveMoonPhaseRecords(dataset.records);
-        buildMoonCalendarData(state.weeks, state.moonPhaseRecords);
-        renderCalendar();
-        const records = dataset.records;
-        const status = updateStatus('miriade-moon-test-status', 'KUU · Miriade', `${records.length} näytettä ladattu ja johdettu päiväsoluihin.`, 'success', [
-            `Kattavuus: ${records[0].timestamp} – ${records.at(-1).timestamp}`,
-            'Päiväsolun edustava näyte on lähin havainto kello 12.00 UTC; valaistus ja kasvava/vähenevä luokitus ovat johdettuja.'
-        ]);
-        const button = document.createElement('button'); button.type = 'button'; button.textContent = 'Tallenna Kuun JSON';
-        button.addEventListener('click', () => saveMoonJsonToDevice('levanah-tzevaot-moon-ephemeris.json')); status?.appendChild(button);
-        const debugTarget = document.getElementById('moon-phase-debug-view');
-        if (debugTarget) renderMoonPhaseView(debugTarget, state.moonPhaseRecords);
-    } catch (error) {
-        console.error('Moon ephemeris failed:', error);
-        updateStatus('miriade-moon-test-status', 'KUU · virhe', error.message, 'error');
-    }
+async function loadAllChaldeanBodies() {
+    await Promise.allSettled(CHALDEAN_BODIES.map((body) => loadBody(body)));
 }
 
 function initNavigation() {
@@ -238,10 +310,36 @@ function initPortfolioFilters() {
 }
 
 function initializeApp() {
-    initNavigation(); initPortfolioFilters();
-    try { renderCalendar(); }
-    catch (error) { console.error('Calendar initialization failed:', error); updateStatus('miriade-test-status', 'KALENTERI · virhe', error.message, 'error'); }
-    void loadMercury(); void loadMoon();
+    initNavigation();
+    initPortfolioFilters();
+    try {
+        const rollingCalendar = new RollingCalendar({
+            anchorDate: new Date(),
+            initialWeeksBefore: 2,
+            initialWeeksAfter: 2,
+            dataScope: DEFAULT_EPHEMERIS_SCOPE
+        });
+        const rollingView = new RollingCalendarView({
+            dataScope: DEFAULT_EPHEMERIS_SCOPE,
+            onRequestPrepend: (count) => {
+                const newWeeks = rollingCalendar.prependWeeks(count);
+                projectWeeks(newWeeks);
+                rollingView.prependWeeks(newWeeks, state.mercuryRecords);
+            },
+            onRequestAppend: (count) => {
+                const newWeeks = rollingCalendar.appendWeeks(count);
+                projectWeeks(newWeeks);
+                rollingView.appendWeeks(newWeeks, state.mercuryRecords);
+            }
+        });
+        state.rollingCalendar = rollingCalendar;
+        state.rollingView = rollingView;
+        rollingView.mount(rollingCalendar.getWeeks(), state.mercuryRecords);
+    } catch (error) {
+        console.error('Calendar initialization failed:', error);
+        updateBodyStatus('calendar', 'KALENTERI · virhe', error.message, 'error');
+    }
+    void loadAllChaldeanBodies();
 }
 
 document.addEventListener('DOMContentLoaded', initializeApp);

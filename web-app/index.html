@@ -79,18 +79,17 @@
         <section id="calendar-page" class="app-page calendar-page" data-app-page="calendar" aria-labelledby="calendar-heading">
             <div class="calendar-intro">
                 <div>
-                    <p class="eyebrow">KENTTÄKALENTERI · 2026—27</p>
+                    <p class="eyebrow">RULLAAVA KENTTÄKALENTERI · ALMANAC</p>
                     <h2 id="calendar-heading">Kalenteri</h2>
                 </div>
-                <p class="calendar-intro-note">Päiväsoluissa Kuu. Viikon projektiossa Merkurius. SIGNAL nostaa esiin tapahtumaviikot.</p>
+                <p class="calendar-intro-note">Rullaa vapaasti taakse- ja eteenpäin. Päiväsoluissa Kuu; viikon projektiossa kaikki 7 kaldealaista kohdetta Miriade-dataikkunan sisällä.</p>
             </div>
             <div id="week-view-container" class="tkam-projection-root" aria-live="polite"></div>
 
             <details id="calendar-debug" class="debug-diagnostics">
-                <summary><span class="debug-led" aria-hidden="true"></span> Miriade-debug · datan lähde ja tarkistus</summary>
-                <p class="debug-description">Lähdevastaukset ja debug-kuvaaja ovat kehitystyön apuvälineitä. Kalenterin solut näyttävät näistä johdetun päivä- ja viikkotiedon.</p>
-                <div id="miriade-test-status" class="debug-status debug-mercury" aria-live="polite"></div>
-                <div id="miriade-moon-test-status" class="debug-status debug-moon" aria-live="polite"></div>
+                <summary><span class="debug-led" aria-hidden="true"></span> Miriade-debug · datan lähde ja tarkistus (7 kohdetta)</summary>
+                <p class="debug-description">Lähdevastaukset ja debug-kuvaaja ovat kehitystyön apuvälineitä. Rullaavan kalenterin Miriade-haku on rajattu ±4 viikon ikkunaan nykyhetken ympärillä.</p>
+                <div id="miriade-bodies-status" class="debug-bodies-status" aria-live="polite"></div>
                 <div id="moon-phase-debug-view"></div>
             </details>
         </section>
