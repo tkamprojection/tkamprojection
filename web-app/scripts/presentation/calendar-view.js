@@ -9,7 +9,7 @@ import { renderProjectionView } from './projection-view.js';
 
 /**
  * Luo ja hallinnoi rullaavaa viikkokalenteria sekä sen vieritys-UX:ää
- * (ylä-/ala-sentinelit, ankkuroitu taaksepäin rullaus ja työkalupalkki).
+ * (työkalupalkki, aktiivisen viikon seuranta, ylä-/ala-sentinelit ja pehmeä kohdistus).
  */
 export class RollingCalendarView {
     /**
@@ -33,16 +33,18 @@ export class RollingCalendarView {
         this.onRequestAppend = onRequestAppend;
 
         this.toolbarEl = null;
+        this.activeWeekEl = null;
         this.scopeBadgeEl = null;
         this.listEl = null;
         this.topSentinel = null;
         this.bottomSentinel = null;
-        this.observer = null;
+        this.sentinelObserver = null;
+        this.weekVisibilityObserver = null;
         this.hasUserScrolled = false;
         this.isUpdating = false;
+        this.programmaticScrollTimer = null;
+        this.isProgrammaticScroll = false;
         this.weekElements = new Map();
-
-        this.#handleScroll = this.#handleScroll.bind(this);
     }
 
     /**
@@ -55,7 +57,7 @@ export class RollingCalendarView {
             throw new Error('TKAM.PROJECTION: calendarWeeks-taulukko on tyhjä.');
         }
 
-        this.#destroyObserver();
+        this.#destroyObservers();
         this.weekElements.clear();
 
         const rootFragment = document.createDocumentFragment();
@@ -83,28 +85,36 @@ export class RollingCalendarView {
 
         this.container.replaceChildren(rootFragment);
         this.updateScopeBadge(this.dataScope);
-        this.#setupScrollObservers();
+
+        const initialActive = weeks.find((w) => w.meta.isCurrentWeek) || weeks[0];
+        this.#setActiveWeekIndicator(initialActive.meta);
+        this.#setupObservers();
     }
 
     /**
-     * Lisää aiempia viikkoja näkymän alkuun säilyttäen käyttäjän vierityskohdan ilman hyppäystä.
+     * Lisää aiempia viikkoja näkymän alkuun.
      * @param {Array<Object>} newWeeks
      * @param {Array<Object>} [mercuryRecords=[]]
+     * @param {{focusNewWeeks?: boolean}} [options]
      */
-    prependWeeks(newWeeks, mercuryRecords = []) {
+    prependWeeks(newWeeks, mercuryRecords = [], { focusNewWeeks = false } = {}) {
         if (!this.listEl || !Array.isArray(newWeeks) || newWeeks.length === 0) return;
 
         const anchorEl = this.listEl.querySelector('.tkam-calendar-week-section');
         const prevTop = anchorEl ? anchorEl.getBoundingClientRect().top : 0;
 
+        const insertedSections = [];
         const fragment = document.createDocumentFragment();
         for (const weekEntity of newWeeks) {
             if (this.weekElements.has(weekEntity.meta.weekId)) continue;
             const section = buildWeekSection(weekEntity, mercuryRecords);
             this.weekElements.set(weekEntity.meta.weekId, section);
+            this.weekVisibilityObserver?.observe(section);
+            insertedSections.push(section);
             fragment.appendChild(section);
         }
 
+        if (insertedSections.length === 0) return;
         this.listEl.prepend(fragment);
 
         if (anchorEl) {
@@ -114,25 +124,38 @@ export class RollingCalendarView {
                 window.scrollBy(0, delta);
             }
         }
+
+        if (focusNewWeeks) {
+            this.#scrollElementIntoFocus(insertedSections[0]);
+        }
     }
 
     /**
      * Lisää tulevia viikkoja näkymän loppuun.
      * @param {Array<Object>} newWeeks
      * @param {Array<Object>} [mercuryRecords=[]]
+     * @param {{focusNewWeeks?: boolean}} [options]
      */
-    appendWeeks(newWeeks, mercuryRecords = []) {
+    appendWeeks(newWeeks, mercuryRecords = [], { focusNewWeeks = false } = {}) {
         if (!this.listEl || !Array.isArray(newWeeks) || newWeeks.length === 0) return;
 
+        const insertedSections = [];
         const fragment = document.createDocumentFragment();
         for (const weekEntity of newWeeks) {
             if (this.weekElements.has(weekEntity.meta.weekId)) continue;
             const section = buildWeekSection(weekEntity, mercuryRecords);
             this.weekElements.set(weekEntity.meta.weekId, section);
+            this.weekVisibilityObserver?.observe(section);
+            insertedSections.push(section);
             fragment.appendChild(section);
         }
 
+        if (insertedSections.length === 0) return;
         this.listEl.appendChild(fragment);
+
+        if (focusNewWeeks) {
+            this.#scrollElementIntoFocus(insertedSections[0]);
+        }
     }
 
     /**
@@ -147,9 +170,11 @@ export class RollingCalendarView {
         for (const weekEntity of weeks) {
             const existing = this.weekElements.get(weekEntity.meta.weekId);
             if (!existing) continue;
+            this.weekVisibilityObserver?.unobserve(existing);
             const updated = buildWeekSection(weekEntity, mercuryRecords);
             existing.replaceWith(updated);
             this.weekElements.set(weekEntity.meta.weekId, updated);
+            this.weekVisibilityObserver?.observe(updated);
         }
     }
 
@@ -159,7 +184,7 @@ export class RollingCalendarView {
     scrollToCurrentWeek() {
         const currentEl = this.listEl?.querySelector('[data-current-week="true"]');
         if (currentEl) {
-            currentEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            this.#scrollElementIntoFocus(currentEl);
         }
     }
 
@@ -177,6 +202,25 @@ export class RollingCalendarView {
         this.scopeBadgeEl.textContent = `Dataikkuna: ${formatFiDate(scope.startDate)}–${formatFiDate(scope.endDate)} (${scope.totalWeeks} vko · 7 kohdetta)`;
     }
 
+    #scrollElementIntoFocus(element) {
+        if (!element) return;
+        this.isProgrammaticScroll = true;
+        clearTimeout(this.programmaticScrollTimer);
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        this.programmaticScrollTimer = setTimeout(() => {
+            this.isProgrammaticScroll = false;
+        }, 700);
+    }
+
+    #setActiveWeekIndicator(meta) {
+        if (!this.activeWeekEl || !meta) return;
+        const rangeText = meta.startDate && meta.endDate
+            ? ` · ${formatShortFiDate(meta.startDate)}–${formatShortFiDate(meta.endDate)}`
+            : '';
+        const scopeTag = meta.isInDataScope === false ? ' · dataikkunan ulkopuolella' : '';
+        this.activeWeekEl.textContent = `Näkymässä: Vko ${meta.week} (${meta.weekId})${rangeText}${scopeTag}`;
+    }
+
     #buildToolbar() {
         const toolbar = document.createElement('nav');
         toolbar.className = 'tkam-rolling-toolbar';
@@ -189,7 +233,7 @@ export class RollingCalendarView {
         prevBtn.type = 'button';
         prevBtn.className = 'tkam-roll-button';
         prevBtn.textContent = '← Edelliset 4 vko';
-        prevBtn.addEventListener('click', () => this.onRequestPrepend?.(4));
+        prevBtn.addEventListener('click', () => this.onRequestPrepend?.(4, { focusNewWeeks: true }));
 
         const todayBtn = document.createElement('button');
         todayBtn.type = 'button';
@@ -201,59 +245,93 @@ export class RollingCalendarView {
         nextBtn.type = 'button';
         nextBtn.className = 'tkam-roll-button';
         nextBtn.textContent = 'Seuraavat 4 vko →';
-        nextBtn.addEventListener('click', () => this.onRequestAppend?.(4));
+        nextBtn.addEventListener('click', () => this.onRequestAppend?.(4, { focusNewWeeks: true }));
 
         controls.append(prevBtn, todayBtn, nextBtn);
+
+        const statusGroup = document.createElement('div');
+        statusGroup.className = 'tkam-toolbar-status';
+
+        this.activeWeekEl = document.createElement('span');
+        this.activeWeekEl.className = 'tkam-active-week-badge';
 
         this.scopeBadgeEl = document.createElement('span');
         this.scopeBadgeEl.className = 'tkam-scope-badge';
 
-        toolbar.append(controls, this.scopeBadgeEl);
+        statusGroup.append(this.activeWeekEl, this.scopeBadgeEl);
+        toolbar.append(controls, statusGroup);
         return toolbar;
     }
 
-    #handleScroll() {
+    #handleScroll = () => {
         if (window.scrollY > 0) {
             this.hasUserScrolled = true;
         }
-    }
+    };
 
-    #setupScrollObservers() {
+    #setupObservers() {
         window.addEventListener('scroll', this.#handleScroll, { passive: true });
         if (typeof IntersectionObserver !== 'function') return;
 
-        this.observer = new IntersectionObserver(
+        this.sentinelObserver = new IntersectionObserver(
             (entries) => {
-                if (this.isUpdating) return;
+                if (this.isUpdating || this.isProgrammaticScroll) return;
                 for (const entry of entries) {
                     if (!entry.isIntersecting) continue;
                     if (entry.target === this.bottomSentinel) {
                         this.isUpdating = true;
-                        this.onRequestAppend?.(4);
+                        this.onRequestAppend?.(4, { focusNewWeeks: false });
                         requestAnimationFrame(() => {
                             this.isUpdating = false;
                         });
                     } else if (entry.target === this.topSentinel && this.hasUserScrolled) {
                         this.isUpdating = true;
-                        this.onRequestPrepend?.(4);
+                        this.onRequestPrepend?.(4, { focusNewWeeks: false });
                         requestAnimationFrame(() => {
                             this.isUpdating = false;
                         });
                     }
                 }
             },
-            { rootMargin: '280px 0px', threshold: 0 }
+            { rootMargin: '220px 0px', threshold: 0 }
         );
 
-        if (this.topSentinel) this.observer.observe(this.topSentinel);
-        if (this.bottomSentinel) this.observer.observe(this.bottomSentinel);
+        if (this.topSentinel) this.sentinelObserver.observe(this.topSentinel);
+        if (this.bottomSentinel) this.sentinelObserver.observe(this.bottomSentinel);
+
+        this.weekVisibilityObserver = new IntersectionObserver(
+            (entries) => {
+                const visible = entries
+                    .filter((entry) => entry.isIntersecting)
+                    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+                if (!visible) return;
+                const el = visible.target;
+                this.#setActiveWeekIndicator({
+                    week: Number(el.dataset.weekNumber),
+                    weekId: el.dataset.weekId,
+                    startDate: el.dataset.weekStart,
+                    endDate: el.dataset.weekEnd,
+                    isInDataScope: el.dataset.inScope !== 'false'
+                });
+            },
+            { rootMargin: '-15% 0px -65% 0px', threshold: [0, 0.25, 0.5] }
+        );
+
+        for (const section of this.weekElements.values()) {
+            this.weekVisibilityObserver.observe(section);
+        }
     }
 
-    #destroyObserver() {
+    #destroyObservers() {
         window.removeEventListener('scroll', this.#handleScroll);
-        if (this.observer) {
-            this.observer.disconnect();
-            this.observer = null;
+        clearTimeout(this.programmaticScrollTimer);
+        if (this.sentinelObserver) {
+            this.sentinelObserver.disconnect();
+            this.sentinelObserver = null;
+        }
+        if (this.weekVisibilityObserver) {
+            this.weekVisibilityObserver.disconnect();
+            this.weekVisibilityObserver = null;
         }
     }
 }
@@ -277,6 +355,10 @@ export function buildWeekSection(weekEntity, mercuryRecords = []) {
         weekSection.classList.add('is-out-of-scope');
     }
     weekSection.setAttribute('data-week-id', weekEntity.meta.weekId);
+    weekSection.setAttribute('data-week-number', String(weekEntity.meta.week));
+    weekSection.setAttribute('data-week-start', weekEntity.meta.startDate ?? weekEntity.days[0].dateString);
+    weekSection.setAttribute('data-week-end', weekEntity.meta.endDate ?? weekEntity.days[weekEntity.days.length - 1].dateString);
+    weekSection.setAttribute('data-in-scope', String(weekEntity.meta.isInDataScope !== false));
 
     const daysWithScope = weekEntity.days.map((day) => ({
         ...day,
@@ -364,6 +446,12 @@ function formatFiDate(isoDate) {
     if (!isoDate || typeof isoDate !== 'string') return '';
     const [y, m, d] = isoDate.split('-');
     return `${d}.${m}.${y}`;
+}
+
+function formatShortFiDate(isoDate) {
+    if (!isoDate || typeof isoDate !== 'string') return '';
+    const [, m, d] = isoDate.split('-');
+    return `${d}.${m}.`;
 }
 
 function validateWeekEntity(weekEntity) {

@@ -321,15 +321,15 @@ function initializeApp() {
         });
         const rollingView = new RollingCalendarView({
             dataScope: DEFAULT_EPHEMERIS_SCOPE,
-            onRequestPrepend: (count) => {
+            onRequestPrepend: (count, options = {}) => {
                 const newWeeks = rollingCalendar.prependWeeks(count);
                 projectWeeks(newWeeks);
-                rollingView.prependWeeks(newWeeks, state.mercuryRecords);
+                rollingView.prependWeeks(newWeeks, state.mercuryRecords, options);
             },
-            onRequestAppend: (count) => {
+            onRequestAppend: (count, options = {}) => {
                 const newWeeks = rollingCalendar.appendWeeks(count);
                 projectWeeks(newWeeks);
-                rollingView.appendWeeks(newWeeks, state.mercuryRecords);
+                rollingView.appendWeeks(newWeeks, state.mercuryRecords, options);
             }
         });
         state.rollingCalendar = rollingCalendar;
