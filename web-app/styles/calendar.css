@@ -34,6 +34,9 @@
 .moon-day-label { overflow: hidden; color: var(--pine); font: 700 .76rem/1.2 var(--font-display); text-overflow: ellipsis; }
 .moon-day-illumination { color: var(--ink-soft); font-size: .65rem; font-variant-numeric: tabular-nums; }
 .moon-day-source { margin-top: .12rem; color: var(--ink-soft); font-size: .56rem; }
+.moon-day-mansion { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem .45rem; margin-top: .28rem; padding-top: .28rem; border-top: 1px dashed var(--paper-line); }
+.moon-day-mansion-name { color: var(--pine); font: 700 .66rem/1.2 var(--font-display); }
+.moon-day-mansion-degrees { color: var(--ink-soft); font-size: .6rem; font-variant-numeric: tabular-nums; }
 .moon-day-empty { color: var(--ink-soft); font-size: .68rem; font-style: italic; }
 .tkam-mercury-event { margin: 0; padding: .35rem .45rem; border-left: 3px solid var(--terracotta); background: color-mix(in srgb, var(--terracotta) 12%, var(--paper-light)); color: var(--ink); font-size: .67rem; line-height: 1.35; }
 

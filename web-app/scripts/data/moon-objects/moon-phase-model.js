@@ -17,6 +17,8 @@
  * - Quarter and new/full labels use small illumination thresholds for display, not event timing.
  */
 
+import { getMoonMansionForLongitude } from './moon-mansions.js';
+
 const PHASE_LABELS = Object.freeze({
     new: 'New Moon',
     full: 'Full Moon',
@@ -59,13 +61,17 @@ export function deriveMoonPhaseRecords(records) {
         const waxing = records.length === 1 || after >= before;
         const illuminatedFraction = illuminatedFractions[index];
         const phaseKey = classifyPhase(illuminatedFraction, waxing);
+        const mansion = typeof record?.longitude === 'number' && Number.isFinite(record.longitude)
+            ? getMoonMansionForLongitude(record.longitude)
+            : null;
 
         return {
             ...record,
             illuminatedFraction,
             waxing,
             phaseLabel: PHASE_LABELS[phaseKey],
-            phaseGlyph: phaseGlyph(phaseKey)
+            phaseGlyph: phaseGlyph(phaseKey),
+            ...(mansion ? { mansion } : {})
         };
     });
 }

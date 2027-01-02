@@ -68,6 +68,7 @@ export function renderMoonPhaseView(parent, phaseRecords) {
     const illuminationValue = appendMetric(metrics, 'Illuminated');
     const angleValue = appendMetric(metrics, 'Miriade phase angle');
     const directionValue = appendMetric(metrics, 'Cycle direction');
+    const mansionValue = appendMetric(metrics, 'Arabic mansion (Picatrix)');
     details.appendChild(metrics);
     section.appendChild(details);
 
@@ -101,6 +102,9 @@ export function renderMoonPhaseView(parent, phaseRecords) {
         directionValue.textContent = record.phaseLabel === 'New Moon' || record.phaseLabel === 'Full Moon'
             ? 'Turning point'
             : record.waxing ? 'Waxing' : 'Waning';
+        mansionValue.textContent = record.mansion
+            ? `${record.mansion.number}. ${record.mansion.name} (${record.mansion.startDegree.toFixed(2)}°–${record.mansion.endDegree.toFixed(2)}°)`
+            : '—';
         samplePosition.textContent = `Sample ${index + 1} of ${phaseRecords.length}`;
         chart.marker.setAttribute('cx', chart.xFor(index));
         chart.marker.setAttribute('cy', chart.yFor(record.illuminatedFraction));

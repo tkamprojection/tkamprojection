@@ -64,7 +64,10 @@ export function renderDayView(dayItem, index, targetContainer) {
 function renderMoonSample(sample, target) {
     const panel = document.createElement('div');
     panel.className = 'moon-day-data';
-    panel.setAttribute('aria-label', `Kuu: ${sample.phaseLabel}, valaistu ${(sample.illuminatedFraction * 100).toFixed(1)} prosenttia`);
+    const mansionAria = sample.mansion
+        ? `, mansio ${sample.mansion.number} ${sample.mansion.name} (${sample.mansion.startDegree.toFixed(2)}°–${sample.mansion.endDegree.toFixed(2)}°)`
+        : '';
+    panel.setAttribute('aria-label', `Kuu: ${sample.phaseLabel}, valaistu ${(sample.illuminatedFraction * 100).toFixed(1)} prosenttia${mansionAria}`);
 
     const glyph = document.createElement('span');
     glyph.className = 'moon-day-glyph';
@@ -84,6 +87,24 @@ function renderMoonSample(sample, target) {
     sourceTime.textContent = `Miriade · ${new Date(sample.timestamp).toISOString().slice(11, 16)} UTC`;
 
     panel.append(glyph, label, illumination, sourceTime);
+
+    if (sample.mansion) {
+        const mansion = document.createElement('div');
+        mansion.className = 'moon-day-mansion';
+        mansion.title = `${sample.mansion.arabicName} · λ ${sample.mansion.longitude.toFixed(2)}° (${sample.mansion.startDms} – ${sample.mansion.endDms})`;
+
+        const mansionName = document.createElement('span');
+        mansionName.className = 'moon-day-mansion-name';
+        mansionName.textContent = `${sample.mansion.number}. ${sample.mansion.name}`;
+
+        const mansionDegrees = document.createElement('span');
+        mansionDegrees.className = 'moon-day-mansion-degrees';
+        mansionDegrees.textContent = `${sample.mansion.startDegree.toFixed(2)}° – ${sample.mansion.endDegree.toFixed(2)}°`;
+
+        mansion.append(mansionName, mansionDegrees);
+        panel.appendChild(mansion);
+    }
+
     target.appendChild(panel);
 }
 
